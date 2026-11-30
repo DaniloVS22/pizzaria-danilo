@@ -1,0 +1,11 @@
+# Material de referência do professor (não faz parte do código)
+referencias/
+
+# Dependências do Node (recriadas com npm install)
+node_modules/
+
+# Arquivos de ambiente com segredos (nunca vão para o Git)
+.env
+.env.*
+# ...exceto o modelo sem valores reais, que deve ir para o Git
+!.env.example
