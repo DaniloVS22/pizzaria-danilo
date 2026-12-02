@@ -1,7 +1,8 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+require('./apoio');  // banco temporário: precisa vir antes do resto
 const app = require('../src/server');
-const { pedidos } = require('../src/data/pedidos');
+const { listarResumo } = require('../src/data/pedidos');
 
 let servidor;
 let base;
@@ -78,7 +79,8 @@ test('total e preços adulterados (R$ 1,00) são ignorados', async () => {
     assert.equal(dados.itens[0].precoUnitario, 5000);
     assert.equal(dados.itens[0].nome, 'Calabresa');
     assert.notEqual(dados.numero, 999);
-    assert.equal(pedidos.at(-1).total, 5500);
+    assert.equal(listarResumo().at(-1).total, 5500);
+    assert.equal(listarResumo().at(-1).itens[0].preco_unitario, 5000);
 });
 
 test('409: sabor esgotado', async () => {
@@ -129,10 +131,10 @@ test('400: corpo que não é um pedido ou JSON quebrado', async () => {
 });
 
 test('pedido recusado não é guardado', async () => {
-    const antes = pedidos.length;
+    const antes = listarResumo().length;
     await enviar(pedido({ nome: '' }));
     await enviar(pedido({ itens: [{ idSabor: 4, tamanho: 'M', quantidade: 1 }] }));
-    assert.equal(pedidos.length, antes);
+    assert.equal(listarResumo().length, antes);
 });
 
 test('quebras de linha em nome e endereço não criam linhas na mensagem', async () => {

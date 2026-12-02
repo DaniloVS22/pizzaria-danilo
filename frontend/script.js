@@ -388,6 +388,7 @@ async function carregarDados() {
         return;
     }
 
+    document.getElementById('dias-retencao').textContent = configuracao.diasRetencao;
     renderizarCardapio();
     renderizarCarrinho();
     document.getElementById('botao-enviar').disabled = false;

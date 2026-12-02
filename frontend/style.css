@@ -480,6 +480,12 @@ body {
     cursor: pointer;
 }
 
+.aviso-privacidade {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+}
+
 .aviso-servidor {
     color: var(--vermelho);
 }
