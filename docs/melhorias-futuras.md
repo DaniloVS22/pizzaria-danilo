@@ -12,3 +12,13 @@ Pontos da revisão da V3 que ficaram para depois.
 Limite conhecido da correção 4: o bloqueio de pedido repetido vale enquanto a
 página está aberta. Recarregar a página ou chamar a API direto registra outro
 pedido; resolver isso exige controle no servidor.
+
+## Painel da cozinha (V5)
+
+| Ponto | Quando tratar |
+|---|---|
+| Sem senha e sem registro de quem mudou o status | V6 (autenticação) |
+| Não há como desfazer um clique errado nem cancelar pedido | Definir a regra de negócio |
+| A lista de abertos vem inteira a cada busca; com muitos pedidos, paginar ou enviar só as mudanças | Quando o volume exigir |
+| Pedidos esquecidos em aberto ficam no painel indefinidamente | Definir a regra de negócio |
+| Sem som ou destaque para pedido novo | Melhoria de uso |

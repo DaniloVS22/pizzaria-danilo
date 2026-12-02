@@ -2,6 +2,7 @@ const express = require('express');
 const { validarPedido } = require('../services/validarPedido');
 const { calcularResumo } = require('../services/calcularTotal');
 const { salvarPedido } = require('../data/pedidos');
+const { listarPedidos, avancarPedido } = require('../services/cozinha');
 
 const rotas = express.Router();
 
@@ -13,6 +14,17 @@ rotas.post('/', (req, res) => {
     const pedido = salvarPedido({ ...dados, ...resumo });
 
     res.status(201).json(pedido);
+});
+
+// GET /api/pedidos?status=novo,pronto: lista para a cozinha, sem dados pessoais.
+rotas.get('/', (req, res) => {
+    res.set('Cache-Control', 'no-store');  // o painel precisa sempre da lista atual
+    res.json(listarPedidos(req.query.status));
+});
+
+// PATCH /api/pedidos/:id/status com { "status": "em_preparo" }: avança um passo.
+rotas.patch('/:id/status', (req, res) => {
+    res.json(avancarPedido(req.params.id, req.body));
 });
 
 module.exports = rotas;

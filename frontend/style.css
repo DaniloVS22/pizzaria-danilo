@@ -512,3 +512,111 @@ body {
         position: static;             /* no celular o carrinho não fica preso */
     }
 }
+
+/* =========================================================
+   12. PAINEL DA COZINHA (cozinha.html)
+   ========================================================= */
+.cabecalho-cozinha {
+    padding-bottom: 1rem;
+}
+
+.painel {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+.aviso-painel {
+    padding: 0.6rem 0.75rem;
+    background-color: var(--papel);
+    border: 1px solid var(--verde);
+    border-radius: 8px;
+}
+
+.aviso-conexao {
+    color: var(--vermelho-escuro);
+    background-color: #fbeae8;
+    border-color: var(--vermelho);
+}
+
+.colunas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.contador {
+    display: inline-block;
+    min-width: 1.8rem;
+    font-size: 1rem;
+    text-align: center;
+    background-color: var(--verde-claro);
+    border-radius: 999px;
+}
+
+.lista-pedidos,
+.pedido-itens {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-pedidos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.cartao-pedido {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem;
+    background-color: var(--papel);
+    border: 1px solid var(--borda);
+    border-top: 4px solid var(--vermelho);
+    border-radius: var(--raio);
+}
+
+.pedido-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.pedido-numero {
+    font-family: var(--fonte-titulo);
+    font-size: 1.2rem;
+}
+
+.pedido-hora,
+.coluna-vazia {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.pedido-tipo {
+    align-self: flex-start;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.tipo-entrega {
+    color: var(--vermelho);
+}
+
+.tipo-retirada {
+    color: var(--verde);
+}
+
+@media (max-width: 800px) {
+    .colunas {
+        grid-template-columns: 1fr;
+    }
+}

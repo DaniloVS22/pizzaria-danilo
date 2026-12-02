@@ -12,3 +12,6 @@ Se um prompt mudar, escreva uma nova linha e mantenha a antiga.
 | 005 | V4 | Migrations, seeds, transação, retenção e testes em SQLite |  |  |
 | 006 | V4 | Pausa para avaliar Docker + MySQL |  |  |
 | 007 | V4 | Retomada definitiva em SQLite, regressão e documentação |  |  |
+| 008 | V4 | Encerramento, versionamento e plano da V5 |  |  |
+| 009 | V5 | Painel da cozinha: transições, polling, concorrência e testes |  |  |
+| 010 | V5 | Encerramento da V5 e plano da V6 |  |  |

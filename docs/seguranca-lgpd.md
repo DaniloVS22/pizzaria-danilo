@@ -45,14 +45,21 @@ preparar, entregar e confirmar o pedido**. Não são usados para promoções.
 - Coleta mínima e aviso de privacidade abaixo do formulário.
 - O banco (`backend/dados/`) e o arquivo `.env` ficam fora do Git.
 - Consultas parametrizadas, contra SQL Injection.
-- O servidor aceita conexões só do próprio computador (`127.0.0.1`).
-- Não há rota na API que liste pedidos ou dados de clientes.
+- O servidor aceita conexões só do próprio computador (`127.0.0.1`) e recusa
+  (403) requisições feitas por outro nome de endereço.
+- Nenhuma rota lista dados de clientes. `GET /api/pedidos`, do painel da
+  cozinha, devolve só número, horário, tipo, status e itens: a consulta nem lê
+  nome, telefone, endereço ou preços (mínimo necessário).
 - Respostas de erro não revelam detalhes do banco.
 - `PRAGMA secure_delete`: o dado apagado é sobrescrito no arquivo do banco.
 - `npm run ver-pedidos` mostra os pedidos sem dados pessoais.
 
 ## Limitações conhecidas
 
+- O painel da cozinha **não tem senha** (a autenticação é da V6). Quem usar este
+  computador pode ver os pedidos e mudar status. Não publique o servidor na rede
+  ou na internet antes disso.
+- Não há registro de quem mudou cada status.
 - O arquivo do banco **não é criptografado**: a proteção depende da conta do
   Windows e do acesso físico ao computador.
 - A retenção **não alcança as mensagens do WhatsApp** (nome, telefone e endereço
