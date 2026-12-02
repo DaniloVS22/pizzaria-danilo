@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+require('./apoio');  // banco temporário: precisa vir antes do resto
 const { calcularTotal, calcularResumo } = require('../src/services/calcularTotal');
 
 const item = (idSabor, tamanho, quantidade = 1) => ({ idSabor, tamanho, quantidade });

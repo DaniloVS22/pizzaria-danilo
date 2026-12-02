@@ -4,6 +4,9 @@ const rotasSabores = require('./routes/sabores');
 const rotasConfiguracao = require('./routes/configuracao');
 const rotasPedidos = require('./routes/pedidos');
 const ErroPedido = require('./services/erroPedido');
+const { agendarRetencao } = require('./services/retencao');
+const carregarAmbiente = require('./ambiente');
+const { obterBanco } = require('./db/conexao');
 
 const app = express();
 app.disable('x-powered-by');  // não anuncia a tecnologia do servidor
@@ -37,13 +40,17 @@ app.use((erro, req, res, next) => {
 
 // Só abre a porta quando executado direto (nos testes o app é importado).
 if (require.main === module) {
+    carregarAmbiente();
+    obterBanco();       // cria tabelas e dados iniciais antes de aceitar pedidos
+    agendarRetencao();  // verifica a retenção agora e depois uma vez por dia
+
     const porta = process.env.PORT || 3000;
-    app.listen(porta, '127.0.0.1', (erro) => {
+    const servidor = app.listen(porta, '127.0.0.1', (erro) => {
         if (erro) {
             console.error('Não foi possível iniciar o servidor: ' + erro.message);
             process.exit(1);
         }
-        console.log('Pizzaria do Seu João em http://localhost:' + porta);
+        console.log('Pizzaria do Seu João em http://localhost:' + servidor.address().port);
     });
 }
 

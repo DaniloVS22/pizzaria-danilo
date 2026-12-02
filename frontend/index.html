@@ -53,7 +53,7 @@
                 <strong id="total">R$ 0,00</strong>
             </div>
 
-            <!-- FINALIZAÇÃO: os dados vão para o servidor e ficam só na memória -->
+            <!-- FINALIZAÇÃO: os dados vão para o servidor e são gravados no banco -->
             <form id="formulario-pedido" class="formulario" novalidate>
                 <h3 class="formulario-titulo">Finalizar pedido</h3>
 
@@ -93,6 +93,12 @@
                     <a id="link-whatsapp" target="_blank" rel="noopener">Abrir o WhatsApp</a>
                     <button type="button" id="botao-novo-pedido" class="botao-novo-pedido">Fazer novo pedido</button>
                 </div>
+
+                <p class="aviso-privacidade">
+                    Usamos nome, telefone e endereço (só na entrega) apenas para preparar, entregar
+                    e confirmar o pedido. No sistema, esses dados são apagados após
+                    <span id="dias-retencao">90</span> dias.
+                </p>
             </form>
         </aside>
 

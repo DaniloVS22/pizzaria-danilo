@@ -4,6 +4,18 @@ referencias/
 # Dependências do Node (recriadas com npm install)
 node_modules/
 
+# Banco de dados SQLite: contém dados de clientes, nunca vai para o Git
+backend/dados/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Registros temporários de testes no navegador
+.playwright-mcp/
+
 # Arquivos de ambiente com segredos (nunca vão para o Git)
 .env
 .env.*

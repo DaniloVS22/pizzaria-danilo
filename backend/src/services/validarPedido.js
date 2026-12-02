@@ -1,5 +1,5 @@
-const sabores = require('../data/sabores');
-const configuracao = require('../data/configuracao');
+const { buscarSabor } = require('../data/sabores');
+const { QUANTIDADE_MAXIMA, TAMANHOS } = require('../data/configuracao');
 const ErroPedido = require('./erroPedido');
 
 const MAXIMO_LINHAS = 100;
@@ -39,7 +39,7 @@ function normalizarTelefone(texto) {
 // 400: confere o formato dos itens e junta linhas repetidas (mesmo sabor e tamanho).
 function conferirFormatoItens(itens) {
     const erro = (mensagem) => ({ itens: [], erros: [{ campo: null, mensagem }] });
-    const maximo = configuracao.quantidadeMaxima;
+    const maximo = QUANTIDADE_MAXIMA;
 
     if (!Array.isArray(itens) || itens.length === 0) {
         return erro('Seu carrinho está vazio. Adicione pelo menos uma pizza.');
@@ -54,7 +54,7 @@ function conferirFormatoItens(itens) {
         if (!ehObjeto(item) || !Number.isInteger(item.idSabor) || item.idSabor < 1) {
             return erro('Item inválido: sabor não informado corretamente.');
         }
-        if (!configuracao.tamanhos.includes(item.tamanho)) {
+        if (!TAMANHOS.includes(item.tamanho)) {
             return erro('Tamanho inválido. Use P, M ou G.');
         }
         if (!Number.isInteger(item.quantidade) || item.quantidade < 1 || item.quantidade > maximo) {
@@ -78,7 +78,7 @@ function conferirFormatoItens(itens) {
 
 // 404 se o sabor não existe; 409 se está esgotado.
 function conferirCardapio(itens) {
-    const encontrados = itens.map((item) => ({ item, sabor: sabores.find((s) => s.id === item.idSabor) }));
+    const encontrados = itens.map((item) => ({ item, sabor: buscarSabor(item.idSabor) }));
 
     const inexistente = encontrados.find(({ sabor }) => !sabor);
     if (inexistente) {
@@ -88,6 +88,12 @@ function conferirCardapio(itens) {
     const esgotado = encontrados.find(({ sabor }) => !sabor.disponivel);
     if (esgotado) {
         throw new ErroPedido(409, [{ campo: null, mensagem: 'O sabor ' + esgotado.sabor.nome + ' está esgotado. Remova-o para continuar.' }]);
+    }
+
+    // Proteção contra cadastro incompleto no banco: sem preço não há venda.
+    const semPreco = encontrados.find(({ item, sabor }) => sabor.precos[item.tamanho] === undefined);
+    if (semPreco) {
+        throw new ErroPedido(409, [{ campo: null, mensagem: 'O sabor ' + semPreco.sabor.nome + ' está sem preço no tamanho ' + semPreco.item.tamanho + '.' }]);
     }
 }
 

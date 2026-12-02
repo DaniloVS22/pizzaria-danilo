@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const sabores = require('../src/data/sabores');
-const configuracao = require('../src/data/configuracao');
+require('./apoio');  // banco temporário: precisa vir antes do resto
+const { listarSabores } = require('../src/data/sabores');
+const { lerConfiguracao } = require('../src/data/configuracao');
 
 // Imitação mínima do navegador, só para o script conseguir carregar.
 const elemento = { value: 'retirada', addEventListener() {}, appendChild() {}, removeAttribute() {} };
@@ -21,7 +22,7 @@ const contexto = vm.createContext({
 
 const codigo = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'script.js'), 'utf8');
 vm.runInContext(codigo, contexto);
-vm.runInContext('sabores = ' + JSON.stringify(sabores) + '; configuracao = ' + JSON.stringify(configuracao), contexto);
+vm.runInContext('sabores = ' + JSON.stringify(listarSabores()) + '; configuracao = ' + JSON.stringify(lerConfiguracao()), contexto);
 const rodar = (expressao) => vm.runInContext(expressao, contexto);
 
 test('formata centavos em reais', () => {
