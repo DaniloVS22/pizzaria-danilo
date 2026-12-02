@@ -53,7 +53,7 @@
                 <strong id="total">R$ 0,00</strong>
             </div>
 
-            <!-- FINALIZAÇÃO: dados do cliente (não são salvos em lugar nenhum) -->
+            <!-- FINALIZAÇÃO: os dados vão para o servidor e ficam só na memória -->
             <form id="formulario-pedido" class="formulario" novalidate>
                 <h3 class="formulario-titulo">Finalizar pedido</h3>
 
@@ -86,7 +86,13 @@
 
                 <ul id="erros" class="erros" role="alert" hidden></ul>
 
-                <button type="submit" class="botao botao-enviar">Enviar pedido pelo WhatsApp</button>
+                <button type="submit" id="botao-enviar" class="botao botao-enviar" disabled>Enviar pedido pelo WhatsApp</button>
+
+                <div id="confirmacao" class="confirmacao" role="status" hidden>
+                    <p id="confirmacao-texto"></p>
+                    <a id="link-whatsapp" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+                    <button type="button" id="botao-novo-pedido" class="botao-novo-pedido">Fazer novo pedido</button>
+                </div>
             </form>
         </aside>
 

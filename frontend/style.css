@@ -448,6 +448,42 @@ body {
     border-radius: 8px;
 }
 
+/* --- Confirmação do pedido e aviso de servidor --- */
+.confirmacao {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+    color: var(--verde);
+    background-color: var(--verde-claro);
+    border: 1px solid var(--verde);
+    border-radius: 8px;
+}
+
+.confirmacao p {
+    margin: 0 0 0.25rem;
+}
+
+.confirmacao a {
+    font-weight: bold;
+    color: var(--verde);
+}
+
+.botao-novo-pedido {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--verde);
+    background: none;
+    border: 1px solid var(--verde);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.aviso-servidor {
+    color: var(--vermelho);
+}
+
 /* =========================================================
    10. RODAPÉ
    ========================================================= */

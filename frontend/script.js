@@ -2,23 +2,9 @@
 // 1. DADOS
 // =========================================================
 
-// Cardápio: uma lista (array) de objetos. Preços em centavos (inteiros).
-const sabores = [
-    { id: 1, nome: 'Calabresa', disponivel: true,
-      precos: { P: 3000, M: 4000, G: 5000 } },
-    { id: 2, nome: 'Mussarela', disponivel: true,
-      precos: { P: 2500, M: 3500, G: 4500 } },
-    { id: 3, nome: 'Portuguesa', disponivel: true,
-      precos: { P: 3200, M: 4200, G: 5200 } },
-    { id: 4, nome: 'Frango com catupiry', disponivel: false,
-      precos: { P: 3200, M: 4200, G: 5200 } },
-];
-
-const TAMANHOS = ['P', 'M', 'G'];
-const QUANTIDADE_MAXIMA = 20;
-
-// Taxa de entrega em centavos (500 = R$ 5,00). Para mudar a taxa, mude só aqui.
-const TAXA_ENTREGA = 500;
+// O cardápio e as regras vêm do servidor (veja "carregarDados").
+let sabores = [];
+let configuracao = { taxaEntrega: 0, quantidadeMaxima: 1, tamanhos: [] };
 
 // WhatsApp que recebe os pedidos: DDD + número, só dígitos, sem o 55.
 // Este número é FICTÍCIO. Para testar, troque pelo seu ou pelo de um colega.
@@ -46,7 +32,8 @@ function buscarSabor(idSabor) {
     });
 }
 
-// Soma (preço do tamanho x quantidade) de todos os itens.
+// As três funções abaixo calculam só a PRÉVIA mostrada na tela.
+// O valor oficial do pedido é o que o servidor devolve.
 function calcularSubtotal(itens) {
     let subtotal = 0;
     for (const item of itens) {
@@ -59,102 +46,41 @@ function calcularSubtotal(itens) {
 // A taxa só existe na entrega. Carrinho vazio não paga taxa.
 function calcularTaxa(itens, tipo) {
     if (tipo === 'entrega' && itens.length > 0) {
-        return TAXA_ENTREGA;
+        return configuracao.taxaEntrega;
     }
     return 0;
 }
 
-// Total = subtotal + taxa. Função pura: só recebe dados e devolve um número.
 function calcularTotal(itens, tipo) {
     return calcularSubtotal(itens) + calcularTaxa(itens, tipo);
 }
 
-// "(85) 90000-0000" -> "5585900000000". Devolve null se o telefone for inválido.
-function normalizarTelefone(texto) {
-    // Só aceita dígitos e os símbolos comuns de telefone (letras são recusadas).
-    if (!/^[\d\s()+-]*$/.test(texto)) {
-        return null;
-    }
-
-    let digitos = texto.replace(/\D/g, '');  // remove tudo que não é dígito
-
-    // 12 ou 13 dígitos começando com 55: o cliente já digitou o código do Brasil.
-    // (Com 10 ou 11 dígitos, um "55" no começo é o DDD 55, do Rio Grande do Sul.)
-    if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) {
-        digitos = digitos.slice(2);
-    }
-
-    // DDD (2 dígitos sem zero) + celular (9 e mais 8) ou fixo (2 a 8 e mais 7).
-    if (!/^[1-9]{2}(9\d{8}|[2-8]\d{7})$/.test(digitos)) {
-        return null;
-    }
-
-    return '55' + digitos;
-}
-
-// Confere os dados e o carrinho. Devolve uma lista de erros (vazia = tudo certo).
-function validarPedido(dados, itens) {
-    const erros = [];
-
-    if (itens.length === 0) {
-        erros.push({ campo: null, mensagem: 'Seu carrinho está vazio. Adicione pelo menos uma pizza.' });
-    }
-
-    const temItemIndisponivel = itens.some(function (item) {
-        const sabor = buscarSabor(item.idSabor);
-        return !sabor || !sabor.disponivel;
-    });
-    if (temItemIndisponivel) {
-        erros.push({ campo: null, mensagem: 'Há um sabor esgotado no carrinho. Remova-o para continuar.' });
-    }
-
-    if (dados.nome.trim().length < 2) {
-        erros.push({ campo: 'nome', mensagem: 'Informe seu nome.' });
-    }
-
-    if (normalizarTelefone(dados.telefone) === null) {
-        erros.push({ campo: 'telefone', mensagem: 'Informe um telefone válido com DDD. Exemplo: (85) 90000-0000.' });
-    }
-
-    if (dados.tipo !== 'entrega' && dados.tipo !== 'retirada') {
-        erros.push({ campo: null, mensagem: 'Escolha entrega ou retirada.' });
-    }
-
-    if (dados.tipo === 'entrega' && dados.endereco.trim().length < 5) {
-        erros.push({ campo: 'endereco', mensagem: 'Informe o endereço de entrega (rua, número e bairro).' });
-    }
-
-    return erros;
-}
-
-// Monta o texto do pedido que vai para o WhatsApp.
-function montarMensagem(dados, itens) {
+// Monta o texto do WhatsApp usando somente o pedido confirmado pelo servidor.
+function montarMensagem(pedido) {
     const linhas = [
-        '*Novo pedido - Pizzaria do Seu João*',
+        '*Novo pedido nº ' + pedido.numero + ' - Pizzaria do Seu João*',
         '',
-        'Nome: ' + dados.nome.trim(),
-        'Telefone: ' + normalizarTelefone(dados.telefone),
+        'Nome: ' + pedido.nome,
+        'Telefone: ' + pedido.telefone,
         '',
         '*Itens:*',
     ];
 
-    for (const item of itens) {
-        const sabor = buscarSabor(item.idSabor);
-        const valor = sabor.precos[item.tamanho] * item.quantidade;
-        linhas.push(item.quantidade + 'x ' + sabor.nome + ' (' + item.tamanho + ') - ' + formatarPreco(valor));
+    for (const item of pedido.itens) {
+        linhas.push(item.quantidade + 'x ' + item.nome + ' (' + item.tamanho + ') - ' + formatarPreco(item.subtotal));
     }
 
-    linhas.push('', 'Subtotal: ' + formatarPreco(calcularSubtotal(itens)));
+    linhas.push('', 'Subtotal: ' + formatarPreco(pedido.subtotal));
 
-    if (dados.tipo === 'entrega') {
+    if (pedido.tipo === 'entrega') {
         linhas.push('Tipo: Entrega');
-        linhas.push('Endereço: ' + dados.endereco.trim());
-        linhas.push('Taxa de entrega: ' + formatarPreco(calcularTaxa(itens, dados.tipo)));
+        linhas.push('Endereço: ' + pedido.endereco);
+        linhas.push('Taxa de entrega: ' + formatarPreco(pedido.taxaEntrega));
     } else {
         linhas.push('Tipo: Retirada');
     }
 
-    linhas.push('*Total: ' + formatarPreco(calcularTotal(itens, dados.tipo)) + '*');
+    linhas.push('*Total: ' + formatarPreco(pedido.total) + '*');
 
     return linhas.join('\n');
 }
@@ -168,7 +94,7 @@ function gerarLinkWhatsApp(mensagem) {
 // Devolve o número, ou null se for inválido (vazio, 0, negativo, decimal, acima do máximo).
 function lerQuantidade(valorDigitado) {
     const quantidade = Number(valorDigitado);
-    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > QUANTIDADE_MAXIMA) {
+    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > configuracao.quantidadeMaxima) {
         return null;
     }
     return quantidade;
@@ -180,6 +106,10 @@ function lerQuantidade(valorDigitado) {
 // =========================================================
 
 function adicionarAoCarrinho(idSabor, tamanho, quantidade) {
+    if (enviando) {
+        return;  // o carrinho fica travado durante o envio
+    }
+
     const sabor = buscarSabor(idSabor);
 
     // Segunda camada de proteção: mesmo que alguém reative o botão
@@ -195,8 +125,8 @@ function adicionarAoCarrinho(idSabor, tamanho, quantidade) {
     });
 
     if (itemExistente) {
-        if (itemExistente.quantidade + quantidade > QUANTIDADE_MAXIMA) {
-            alert('Máximo de ' + QUANTIDADE_MAXIMA + ' pizzas iguais por pedido.');
+        if (itemExistente.quantidade + quantidade > configuracao.quantidadeMaxima) {
+            alert('Máximo de ' + configuracao.quantidadeMaxima + ' pizzas iguais por pedido.');
             return;
         }
         itemExistente.quantidade = itemExistente.quantidade + quantidade;
@@ -204,13 +134,16 @@ function adicionarAoCarrinho(idSabor, tamanho, quantidade) {
         carrinho.push({ idSabor: idSabor, tamanho: tamanho, quantidade: quantidade });
     }
 
-    limparErros();
+    limparAvisos();
     renderizarCarrinho();
 }
 
 function removerDoCarrinho(indice) {
+    if (enviando) {
+        return;
+    }
     carrinho.splice(indice, 1);  // remove 1 item na posição "indice"
-    limparErros();
+    limparAvisos();
     renderizarCarrinho();
 }
 
@@ -247,7 +180,7 @@ function criarCartaoSabor(sabor) {
     grupoTamanhos.disabled = !sabor.disponivel;
     grupoTamanhos.appendChild(criarElemento('legend', '', 'Tamanho'));
 
-    for (const tamanho of TAMANHOS) {
+    for (const tamanho of configuracao.tamanhos) {
         const opcao = criarElemento('label', 'opcao-tamanho');
 
         const radio = document.createElement('input');
@@ -272,7 +205,7 @@ function criarCartaoSabor(sabor) {
     const campoQuantidade = document.createElement('input');
     campoQuantidade.type = 'number';
     campoQuantidade.min = '1';
-    campoQuantidade.max = String(QUANTIDADE_MAXIMA);
+    campoQuantidade.max = String(configuracao.quantidadeMaxima);
     campoQuantidade.value = '1';
     campoQuantidade.disabled = !sabor.disponivel;
     rotuloQuantidade.appendChild(campoQuantidade);
@@ -289,7 +222,7 @@ function criarCartaoSabor(sabor) {
         const quantidade = lerQuantidade(campoQuantidade.value);
 
         if (quantidade === null) {
-            alert('Quantidade inválida. Use um número inteiro de 1 a ' + QUANTIDADE_MAXIMA + '.');
+            alert('Quantidade inválida. Use um número inteiro de 1 a ' + configuracao.quantidadeMaxima + '.');
             return;
         }
 
@@ -384,12 +317,12 @@ function lerDadosDoFormulario() {
 // Mostra o campo de endereço só na entrega e recalcula o total.
 function alternarTipoPedido() {
     document.getElementById('campo-endereco').hidden = lerTipoPedido() !== 'entrega';
-    limparErros();
+    limparAvisos();
     renderizarResumo();
 }
 
 function mostrarErros(erros) {
-    limparErros();
+    limparAvisos();
     const lista = document.getElementById('erros');
 
     for (const erro of erros) {
@@ -409,43 +342,160 @@ function mostrarErros(erros) {
     }
 }
 
-function limparErros() {
+// Apaga os erros e a confirmação do último pedido.
+function limparAvisos() {
     const lista = document.getElementById('erros');
     lista.innerHTML = '';
     lista.hidden = true;
+    document.getElementById('confirmacao').hidden = true;
 
     for (const campo of document.querySelectorAll('[aria-invalid]')) {
         campo.removeAttribute('aria-invalid');
     }
 }
 
-// Valida e, se estiver tudo certo, abre o WhatsApp com a mensagem pronta.
-function enviarPedido(evento) {
-    evento.preventDefault();  // impede o formulário de recarregar a página
-
-    const dados = lerDadosDoFormulario();
-    const erros = validarPedido(dados, carrinho);
-
-    if (erros.length > 0) {
-        mostrarErros(erros);
-        return;
-    }
-
-    limparErros();
-    const link = gerarLinkWhatsApp(montarMensagem(dados, carrinho));
-    window.open(link, '_blank', 'noopener');  // o cliente ainda precisa apertar "enviar"
+// Mostra o número e o total oficial. O link abre o WhatsApp de novo sem registrar outro pedido.
+function mostrarConfirmacao(pedido, link, aviso) {
+    const texto = 'Pedido nº ' + pedido.numero + ' registrado. Total: ' + formatarPreco(pedido.total) + '.';
+    document.getElementById('confirmacao-texto').textContent = aviso ? texto + ' ' + aviso : texto;
+    document.getElementById('link-whatsapp').href = link;
+    document.getElementById('confirmacao').hidden = false;
 }
 
 
 // =========================================================
-// 6. INÍCIO: liga os eventos e desenha a página
+// 6. COMUNICAÇÃO COM O SERVIDOR
+// =========================================================
+
+async function buscarJson(url) {
+    const resposta = await fetch(url);
+    if (!resposta.ok) {
+        throw new Error('Resposta ' + resposta.status);
+    }
+    return resposta.json();
+}
+
+// Busca o cardápio e as regras. Sem eles não é possível fazer pedido.
+async function carregarDados() {
+    try {
+        configuracao = await buscarJson('/api/configuracao');
+        sabores = await buscarJson('/api/sabores');
+    } catch (erro) {
+        const divCardapio = document.getElementById('cardapio');
+        divCardapio.innerHTML = '';
+        divCardapio.appendChild(criarElemento('p', 'aviso-servidor',
+            'Não foi possível carregar o cardápio. Inicie o servidor e acesse http://localhost:3000.'));
+        return;
+    }
+
+    renderizarCardapio();
+    renderizarCarrinho();
+    document.getElementById('botao-enviar').disabled = false;
+}
+
+let enviando = false;     // há um envio em andamento
+let ultimoEnvio = null;   // último pedido aceito: { chave, pedido, link }
+
+// Identifica o conteúdo de um pedido, para reconhecer um reenvio igual.
+function criarChave(corpo) {
+    return JSON.stringify([corpo.nome.trim(), corpo.telefone.trim(), corpo.tipo, corpo.endereco.trim(), corpo.itens]);
+}
+
+// Trava cardápio, carrinho e formulário enquanto o servidor não responde.
+function travarTela(travar) {
+    const botao = document.getElementById('botao-enviar');
+    enviando = travar;
+    document.querySelector('main').inert = travar;
+    botao.disabled = travar;
+    botao.textContent = travar ? 'Enviando...' : 'Enviar pedido pelo WhatsApp';
+}
+
+function abrirWhatsApp(link) {
+    window.open(link, '_blank', 'noopener');  // o cliente ainda precisa apertar "enviar"
+}
+
+// Esvazia o carrinho e o formulário para começar outro pedido.
+function fazerNovoPedido() {
+    ultimoEnvio = null;
+    carrinho.length = 0;
+    document.getElementById('formulario-pedido').reset();
+    alternarTipoPedido();
+    renderizarCarrinho();
+}
+
+// Envia o pedido ao servidor e, se ele aceitar, abre o WhatsApp.
+async function enviarPedido(evento) {
+    evento.preventDefault();  // impede o formulário de recarregar a página
+    if (enviando) {
+        return;
+    }
+    limparAvisos();
+
+    // Só vão os dados do cliente e os itens: nenhum preço e nenhum total.
+    const corpo = { ...lerDadosDoFormulario(), itens: carrinho };
+    const chave = criarChave(corpo);
+
+    // Mesmo pedido de antes: só reabre o WhatsApp, sem registrar de novo.
+    if (ultimoEnvio && ultimoEnvio.chave === chave) {
+        mostrarConfirmacao(ultimoEnvio.pedido, ultimoEnvio.link);
+        abrirWhatsApp(ultimoEnvio.link);
+        return;
+    }
+
+    const totalNaTela = calcularTotal(carrinho, corpo.tipo);
+    let status;
+    let dados;
+
+    travarTela(true);
+    try {
+        const resposta = await fetch('/api/pedidos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(corpo),
+            signal: AbortSignal.timeout(10000),  // não deixa a tela travada para sempre
+        });
+        status = resposta.status;
+        dados = await resposta.json();
+    } catch (erro) {
+        status = null;
+    }
+    travarTela(false);
+
+    if (status === null) {
+        mostrarErros([{ campo: null, mensagem: 'Não foi possível falar com o servidor. Tente novamente.' }]);
+        return;
+    }
+    if (status !== 201) {
+        mostrarErros(dados.erros);
+        return;
+    }
+
+    const link = gerarLinkWhatsApp(montarMensagem(dados));
+    ultimoEnvio = { chave: chave, pedido: dados, link: link };
+
+    // Preço mudou no servidor: o cliente confere antes de abrir o WhatsApp.
+    if (dados.total !== totalNaTela) {
+        mostrarConfirmacao(dados, link, 'Atenção: o total na tela era ' + formatarPreco(totalNaTela) +
+            '. Se concordar com o novo valor, clique em "Abrir o WhatsApp".');
+        await carregarDados();  // atualiza os preços exibidos
+        return;
+    }
+
+    mostrarConfirmacao(dados, link);
+    abrirWhatsApp(link);
+}
+
+
+// =========================================================
+// 7. INÍCIO: liga os eventos e carrega a página
 // =========================================================
 document.getElementById('formulario-pedido').addEventListener('submit', enviarPedido);
+document.getElementById('formulario-pedido').addEventListener('input', limparAvisos);
+document.getElementById('botao-novo-pedido').addEventListener('click', fazerNovoPedido);
 
 for (const radio of document.querySelectorAll('input[name="tipo"]')) {
     radio.addEventListener('change', alternarTipoPedido);
 }
 
-renderizarCardapio();
-renderizarCarrinho();
 alternarTipoPedido();  // o navegador pode lembrar a opção marcada ao recarregar
+carregarDados();
