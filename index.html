@@ -37,10 +37,57 @@
 
             <ul id="carrinho-itens" class="carrinho-itens"></ul>
 
+            <dl class="resumo">
+                <div class="resumo-linha">
+                    <dt>Subtotal</dt>
+                    <dd id="subtotal">R$ 0,00</dd>
+                </div>
+                <div id="linha-taxa" class="resumo-linha" hidden>
+                    <dt>Taxa de entrega</dt>
+                    <dd id="taxa">R$ 0,00</dd>
+                </div>
+            </dl>
+
             <div class="carrinho-total">
                 <span>Total</span>
                 <strong id="total">R$ 0,00</strong>
             </div>
+
+            <!-- FINALIZAÇÃO: dados do cliente (não são salvos em lugar nenhum) -->
+            <form id="formulario-pedido" class="formulario" novalidate>
+                <h3 class="formulario-titulo">Finalizar pedido</h3>
+
+                <label class="campo">
+                    Nome
+                    <input type="text" id="nome" autocomplete="name" maxlength="60">
+                </label>
+
+                <label class="campo">
+                    Telefone com DDD
+                    <input type="tel" id="telefone" autocomplete="tel" maxlength="20" placeholder="(85) 90000-0000">
+                </label>
+
+                <fieldset class="tipo-pedido">
+                    <legend>Como quer receber?</legend>
+                    <label>
+                        <input type="radio" name="tipo" value="retirada" checked>
+                        Retirada
+                    </label>
+                    <label>
+                        <input type="radio" name="tipo" value="entrega">
+                        Entrega
+                    </label>
+                </fieldset>
+
+                <label id="campo-endereco" class="campo" hidden>
+                    Endereço de entrega
+                    <input type="text" id="endereco" autocomplete="street-address" maxlength="150" placeholder="Rua, número e bairro">
+                </label>
+
+                <ul id="erros" class="erros" role="alert" hidden></ul>
+
+                <button type="submit" class="botao botao-enviar">Enviar pedido pelo WhatsApp</button>
+            </form>
         </aside>
 
     </main>

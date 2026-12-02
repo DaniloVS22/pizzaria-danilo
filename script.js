@@ -17,6 +17,13 @@ const sabores = [
 const TAMANHOS = ['P', 'M', 'G'];
 const QUANTIDADE_MAXIMA = 20;
 
+// Taxa de entrega em centavos (500 = R$ 5,00). Para mudar a taxa, mude só aqui.
+const TAXA_ENTREGA = 500;
+
+// WhatsApp que recebe os pedidos: DDD + número, só dígitos, sem o 55.
+// Este número é FICTÍCIO. Para testar, troque pelo seu ou pelo de um colega.
+const NUMERO_PIZZARIA = '85900000000';
+
 // Carrinho: cada item guarda só o id do sabor, o tamanho e a quantidade.
 // Exemplo de item: { idSabor: 1, tamanho: 'G', quantidade: 2 }
 const carrinho = [];
@@ -40,13 +47,121 @@ function buscarSabor(idSabor) {
 }
 
 // Soma (preço do tamanho x quantidade) de todos os itens.
-function calcularTotal(itens) {
-    let total = 0;
+function calcularSubtotal(itens) {
+    let subtotal = 0;
     for (const item of itens) {
         const sabor = buscarSabor(item.idSabor);
-        total = total + sabor.precos[item.tamanho] * item.quantidade;
+        subtotal = subtotal + sabor.precos[item.tamanho] * item.quantidade;
     }
-    return total;
+    return subtotal;
+}
+
+// A taxa só existe na entrega. Carrinho vazio não paga taxa.
+function calcularTaxa(itens, tipo) {
+    if (tipo === 'entrega' && itens.length > 0) {
+        return TAXA_ENTREGA;
+    }
+    return 0;
+}
+
+// Total = subtotal + taxa. Função pura: só recebe dados e devolve um número.
+function calcularTotal(itens, tipo) {
+    return calcularSubtotal(itens) + calcularTaxa(itens, tipo);
+}
+
+// "(85) 90000-0000" -> "5585900000000". Devolve null se o telefone for inválido.
+function normalizarTelefone(texto) {
+    // Só aceita dígitos e os símbolos comuns de telefone (letras são recusadas).
+    if (!/^[\d\s()+-]*$/.test(texto)) {
+        return null;
+    }
+
+    let digitos = texto.replace(/\D/g, '');  // remove tudo que não é dígito
+
+    // 12 ou 13 dígitos começando com 55: o cliente já digitou o código do Brasil.
+    // (Com 10 ou 11 dígitos, um "55" no começo é o DDD 55, do Rio Grande do Sul.)
+    if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) {
+        digitos = digitos.slice(2);
+    }
+
+    // DDD (2 dígitos sem zero) + celular (9 e mais 8) ou fixo (2 a 8 e mais 7).
+    if (!/^[1-9]{2}(9\d{8}|[2-8]\d{7})$/.test(digitos)) {
+        return null;
+    }
+
+    return '55' + digitos;
+}
+
+// Confere os dados e o carrinho. Devolve uma lista de erros (vazia = tudo certo).
+function validarPedido(dados, itens) {
+    const erros = [];
+
+    if (itens.length === 0) {
+        erros.push({ campo: null, mensagem: 'Seu carrinho está vazio. Adicione pelo menos uma pizza.' });
+    }
+
+    const temItemIndisponivel = itens.some(function (item) {
+        const sabor = buscarSabor(item.idSabor);
+        return !sabor || !sabor.disponivel;
+    });
+    if (temItemIndisponivel) {
+        erros.push({ campo: null, mensagem: 'Há um sabor esgotado no carrinho. Remova-o para continuar.' });
+    }
+
+    if (dados.nome.trim().length < 2) {
+        erros.push({ campo: 'nome', mensagem: 'Informe seu nome.' });
+    }
+
+    if (normalizarTelefone(dados.telefone) === null) {
+        erros.push({ campo: 'telefone', mensagem: 'Informe um telefone válido com DDD. Exemplo: (85) 90000-0000.' });
+    }
+
+    if (dados.tipo !== 'entrega' && dados.tipo !== 'retirada') {
+        erros.push({ campo: null, mensagem: 'Escolha entrega ou retirada.' });
+    }
+
+    if (dados.tipo === 'entrega' && dados.endereco.trim().length < 5) {
+        erros.push({ campo: 'endereco', mensagem: 'Informe o endereço de entrega (rua, número e bairro).' });
+    }
+
+    return erros;
+}
+
+// Monta o texto do pedido que vai para o WhatsApp.
+function montarMensagem(dados, itens) {
+    const linhas = [
+        '*Novo pedido - Pizzaria do Seu João*',
+        '',
+        'Nome: ' + dados.nome.trim(),
+        'Telefone: ' + normalizarTelefone(dados.telefone),
+        '',
+        '*Itens:*',
+    ];
+
+    for (const item of itens) {
+        const sabor = buscarSabor(item.idSabor);
+        const valor = sabor.precos[item.tamanho] * item.quantidade;
+        linhas.push(item.quantidade + 'x ' + sabor.nome + ' (' + item.tamanho + ') - ' + formatarPreco(valor));
+    }
+
+    linhas.push('', 'Subtotal: ' + formatarPreco(calcularSubtotal(itens)));
+
+    if (dados.tipo === 'entrega') {
+        linhas.push('Tipo: Entrega');
+        linhas.push('Endereço: ' + dados.endereco.trim());
+        linhas.push('Taxa de entrega: ' + formatarPreco(calcularTaxa(itens, dados.tipo)));
+    } else {
+        linhas.push('Tipo: Retirada');
+    }
+
+    linhas.push('*Total: ' + formatarPreco(calcularTotal(itens, dados.tipo)) + '*');
+
+    return linhas.join('\n');
+}
+
+// encodeURIComponent protege espaços, quebras de linha, acentos, "&" e "#".
+function gerarLinkWhatsApp(mensagem) {
+    return 'https://wa.me/55' + NUMERO_PIZZARIA + '?text=' + encodeURIComponent(mensagem);
 }
 
 // Converte o texto digitado em quantidade válida.
@@ -89,11 +204,13 @@ function adicionarAoCarrinho(idSabor, tamanho, quantidade) {
         carrinho.push({ idSabor: idSabor, tamanho: tamanho, quantidade: quantidade });
     }
 
+    limparErros();
     renderizarCarrinho();
 }
 
 function removerDoCarrinho(indice) {
     carrinho.splice(indice, 1);  // remove 1 item na posição "indice"
+    limparErros();
     renderizarCarrinho();
 }
 
@@ -200,7 +317,6 @@ function renderizarCardapio() {
 function renderizarCarrinho() {
     const lista = document.getElementById('carrinho-itens');
     const mensagemVazio = document.getElementById('carrinho-vazio');
-    const campoTotal = document.getElementById('total');
 
     lista.innerHTML = '';
 
@@ -230,12 +346,106 @@ function renderizarCarrinho() {
     }
 
     mensagemVazio.hidden = carrinho.length > 0;  // mostra "vazio" só se não houver itens
-    campoTotal.textContent = formatarPreco(calcularTotal(carrinho));
+    renderizarResumo();
+}
+
+// Atualiza subtotal, taxa e total conforme o carrinho e o tipo escolhido.
+function renderizarResumo() {
+    const tipo = lerTipoPedido();
+    const taxa = calcularTaxa(carrinho, tipo);
+
+    document.getElementById('subtotal').textContent = formatarPreco(calcularSubtotal(carrinho));
+    document.getElementById('taxa').textContent = formatarPreco(taxa);
+    document.getElementById('linha-taxa').hidden = taxa === 0;
+    document.getElementById('total').textContent = formatarPreco(calcularTotal(carrinho, tipo));
 }
 
 
 // =========================================================
-// 5. INÍCIO: desenha a página quando o script carrega
+// 5. FINALIZAÇÃO: formulário, erros e envio
 // =========================================================
+
+// Devolve 'entrega' ou 'retirada', conforme o rádio marcado.
+function lerTipoPedido() {
+    return document.querySelector('input[name="tipo"]:checked').value;
+}
+
+// Lê o formulário. Na retirada o endereço não é usado (coletar só o necessário).
+function lerDadosDoFormulario() {
+    const tipo = lerTipoPedido();
+    return {
+        nome: document.getElementById('nome').value,
+        telefone: document.getElementById('telefone').value,
+        tipo: tipo,
+        endereco: tipo === 'entrega' ? document.getElementById('endereco').value : '',
+    };
+}
+
+// Mostra o campo de endereço só na entrega e recalcula o total.
+function alternarTipoPedido() {
+    document.getElementById('campo-endereco').hidden = lerTipoPedido() !== 'entrega';
+    limparErros();
+    renderizarResumo();
+}
+
+function mostrarErros(erros) {
+    limparErros();
+    const lista = document.getElementById('erros');
+
+    for (const erro of erros) {
+        lista.appendChild(criarElemento('li', '', erro.mensagem));
+        if (erro.campo) {
+            document.getElementById(erro.campo).setAttribute('aria-invalid', 'true');
+        }
+    }
+    lista.hidden = false;
+
+    // Leva o cursor ao primeiro campo com problema.
+    const primeiroComCampo = erros.find(function (erro) {
+        return erro.campo;
+    });
+    if (primeiroComCampo) {
+        document.getElementById(primeiroComCampo.campo).focus();
+    }
+}
+
+function limparErros() {
+    const lista = document.getElementById('erros');
+    lista.innerHTML = '';
+    lista.hidden = true;
+
+    for (const campo of document.querySelectorAll('[aria-invalid]')) {
+        campo.removeAttribute('aria-invalid');
+    }
+}
+
+// Valida e, se estiver tudo certo, abre o WhatsApp com a mensagem pronta.
+function enviarPedido(evento) {
+    evento.preventDefault();  // impede o formulário de recarregar a página
+
+    const dados = lerDadosDoFormulario();
+    const erros = validarPedido(dados, carrinho);
+
+    if (erros.length > 0) {
+        mostrarErros(erros);
+        return;
+    }
+
+    limparErros();
+    const link = gerarLinkWhatsApp(montarMensagem(dados, carrinho));
+    window.open(link, '_blank', 'noopener');  // o cliente ainda precisa apertar "enviar"
+}
+
+
+// =========================================================
+// 6. INÍCIO: liga os eventos e desenha a página
+// =========================================================
+document.getElementById('formulario-pedido').addEventListener('submit', enviarPedido);
+
+for (const radio of document.querySelectorAll('input[name="tipo"]')) {
+    radio.addEventListener('change', alternarTipoPedido);
+}
+
 renderizarCardapio();
 renderizarCarrinho();
+alternarTipoPedido();  // o navegador pode lembrar a opção marcada ao recarregar

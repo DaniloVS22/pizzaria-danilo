@@ -364,6 +364,90 @@ body {
     color: var(--vermelho);
 }
 
+/* --- Resumo: subtotal e taxa --- */
+.resumo {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.resumo-linha {
+    display: flex;
+    justify-content: space-between;
+}
+
+.resumo-linha dd {
+    margin: 0;
+}
+
+/* o atributo hidden precisa vencer o "display: flex" das regras acima */
+[hidden] {
+    display: none !important;
+}
+
+/* --- Formulário de finalização --- */
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+}
+
+.formulario-titulo {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 1.2rem;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.campo input {
+    width: 100%;
+    padding: 0.5rem;
+    font: inherit;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+}
+
+.campo input[aria-invalid="true"] {
+    border-color: var(--vermelho);
+}
+
+.tipo-pedido {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.tipo-pedido legend {
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.tipo-pedido input {
+    accent-color: var(--verde);
+}
+
+.erros {
+    margin: 0;
+    padding: 0.6rem 0.75rem 0.6rem 1.75rem;
+    font-size: 0.85rem;
+    color: var(--vermelho-escuro);
+    background-color: #fbeae8;
+    border: 1px solid var(--vermelho);
+    border-radius: 8px;
+}
+
 /* =========================================================
    10. RODAPÉ
    ========================================================= */
