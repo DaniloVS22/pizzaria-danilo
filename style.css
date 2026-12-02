@@ -261,6 +261,13 @@ body {
     cursor: not-allowed;
 }
 
+/* no esgotado, nenhuma pílula aparece "selecionada" */
+.cartao-sabor.esgotado .opcao-tamanho input:checked + .pilula {
+    background-color: transparent;
+    border-color: var(--borda);
+    color: var(--texto-suave);
+}
+
 .selo-esgotado {
     align-self: flex-start;
     margin-top: -0.5rem;

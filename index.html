@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pizzaria do Seu João</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
 
@@ -25,66 +26,6 @@
             <p class="secao-instrucao">Escolha o tamanho e a quantidade, depois adicione ao pedido.</p>
 
             <div id="cardapio" class="grade-sabores">
-
-                <!-- EXEMPLO TEMPORÁRIO (sabor disponível): será removido na etapa 4 -->
-                <article class="cartao-sabor">
-                    <h3 class="sabor-nome">Calabresa</h3>
-
-                    <fieldset class="tamanhos">
-                        <legend>Tamanho</legend>
-                        <label class="opcao-tamanho">
-                            <input type="radio" name="tamanho-1" value="P">
-                            <span class="pilula">P <small>R$ 30,00</small></span>
-                        </label>
-                        <label class="opcao-tamanho">
-                            <input type="radio" name="tamanho-1" value="M" checked>
-                            <span class="pilula">M <small>R$ 40,00</small></span>
-                        </label>
-                        <label class="opcao-tamanho">
-                            <input type="radio" name="tamanho-1" value="G">
-                            <span class="pilula">G <small>R$ 50,00</small></span>
-                        </label>
-                    </fieldset>
-
-                    <div class="cartao-acoes">
-                        <label class="quantidade">
-                            Qtd
-                            <input type="number" min="1" max="20" value="1">
-                        </label>
-                        <button type="button" class="botao botao-adicionar">Adicionar</button>
-                    </div>
-                </article>
-
-                <!-- EXEMPLO TEMPORÁRIO (sabor esgotado): será removido na etapa 4 -->
-                <article class="cartao-sabor esgotado">
-                    <h3 class="sabor-nome">Frango com catupiry</h3>
-                    <span class="selo-esgotado">Esgotado</span>
-
-                    <fieldset class="tamanhos" disabled>
-                        <legend>Tamanho</legend>
-                        <label class="opcao-tamanho">
-                            <input type="radio" name="tamanho-4" value="P">
-                            <span class="pilula">P <small>R$ 32,00</small></span>
-                        </label>
-                        <label class="opcao-tamanho">
-                            <input type="radio" name="tamanho-4" value="M">
-                            <span class="pilula">M <small>R$ 42,00</small></span>
-                        </label>
-                        <label class="opcao-tamanho">
-                            <input type="radio" name="tamanho-4" value="G">
-                            <span class="pilula">G <small>R$ 52,00</small></span>
-                        </label>
-                    </fieldset>
-
-                    <div class="cartao-acoes">
-                        <label class="quantidade">
-                            Qtd
-                            <input type="number" min="1" max="20" value="1" disabled>
-                        </label>
-                        <button type="button" class="botao botao-adicionar" disabled>Indisponível</button>
-                    </div>
-                </article>
-
             </div>
         </section>
 
@@ -92,25 +33,13 @@
         <aside class="carrinho" aria-labelledby="titulo-carrinho">
             <h2 id="titulo-carrinho" class="secao-titulo">Seu pedido</h2>
 
-            <p id="carrinho-vazio" class="carrinho-vazio" hidden>Seu carrinho está vazio.</p>
+            <p id="carrinho-vazio" class="carrinho-vazio">Seu carrinho está vazio.</p>
 
-            <ul id="carrinho-itens" class="carrinho-itens">
-
-                <!-- EXEMPLO TEMPORÁRIO: será removido na etapa 4 -->
-                <li class="item-carrinho">
-                    <div class="item-info">
-                        <span class="item-nome">2× Calabresa</span>
-                        <span class="item-detalhe">G · R$ 50,00 cada</span>
-                    </div>
-                    <span class="item-subtotal">R$ 100,00</span>
-                    <button type="button" class="botao-remover">Remover</button>
-                </li>
-
-            </ul>
+            <ul id="carrinho-itens" class="carrinho-itens"></ul>
 
             <div class="carrinho-total">
                 <span>Total</span>
-                <strong id="total">R$ 100,00</strong>
+                <strong id="total">R$ 0,00</strong>
             </div>
         </aside>
 
