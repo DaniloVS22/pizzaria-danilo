@@ -2,6 +2,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const os = require('node:os');
+const net = require('node:net');
 const { spawn, execFileSync } = require('node:child_process');
 const { caminho } = require('./apoio');  // banco temporário: precisa vir antes do resto
 const { obterBanco, fecharBanco } = require('../src/db/conexao');
@@ -87,4 +89,52 @@ test('comandos manuais: limpar-dados, ver-pedidos e titular', () => {
 
     assert.match(rodar('scripts/titular.js', 'ver', '(85) 90000-0001'), /Maria Ficticia/);
     assert.match(rodar('scripts/titular.js', 'apagar', '(85) 90000-0001'), /1 pedido\(s\) anonimizado/);
+});
+
+test('V5: status sobrevive a reiniciar e dois servidores não avançam o mesmo pedido duas vezes', { timeout: 60000 }, async () => {
+    const avancar = (servidor, numero, status) => fetch(servidor.base + '/api/pedidos/' + numero + '/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+    });
+
+    let servidor = await ligarServidor();
+    const { numero } = await pedir(servidor.base);
+    assert.equal((await avancar(servidor, numero, 'em_preparo')).status, 200);
+    await desligar(servidor);
+
+    servidor = await ligarServidor();
+    const outro = await ligarServidor();    // segundo processo usando o mesmo banco
+    const lista = await (await fetch(servidor.base + '/api/pedidos')).json();
+    assert.equal(lista.find((p) => p.numero === numero).status, 'em_preparo');
+
+    const respostas = await Promise.all([avancar(servidor, numero, 'pronto'), avancar(outro, numero, 'pronto')]);
+    await desligar(servidor);
+    await desligar(outro);
+
+    assert.deepEqual(respostas.map((r) => r.status).sort(), [200, 409]);
+    assert.equal(obterBanco().prepare('SELECT status FROM pedidos WHERE id = ?').get(numero).status, 'pronto');
+    fecharBanco();
+});
+
+// Os outros endereços deste computador na rede local, se houver.
+const enderecosDeRede = Object.values(os.networkInterfaces()).flat()
+    .filter((rede) => rede.family === 'IPv4' && !rede.internal)
+    .map((rede) => rede.address);
+
+test('o servidor não aceita conexões pela rede', { skip: enderecosDeRede.length === 0, timeout: 60000 }, async () => {
+    const servidor = await ligarServidor();
+    const porta = Number(new URL(servidor.base).port);
+    const conecta = (host) => new Promise((pronto) => {
+        const tomada = net.connect({ host, port: porta, timeout: 1500 });
+        tomada.on('connect', () => { tomada.destroy(); pronto(true); });
+        tomada.on('timeout', () => { tomada.destroy(); pronto(false); });
+        tomada.on('error', () => pronto(false));
+    });
+    const local = await conecta('127.0.0.1');
+    const pelaRede = await Promise.all(enderecosDeRede.map(conecta));
+    await desligar(servidor);
+
+    assert.equal(local, true);
+    assert.ok(pelaRede.every((conectou) => !conectou));
 });

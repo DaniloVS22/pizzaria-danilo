@@ -6,11 +6,13 @@ const rotasPedidos = require('./routes/pedidos');
 const ErroPedido = require('./services/erroPedido');
 const { agendarRetencao } = require('./services/retencao');
 const carregarAmbiente = require('./ambiente');
+const somenteLocal = require('./somenteLocal');
 const { obterBanco } = require('./db/conexao');
 
 const app = express();
 app.disable('x-powered-by');  // não anuncia a tecnologia do servidor
 
+app.use(somenteLocal);        // sem autenticação, só atende endereços deste computador
 app.use(express.json({ limit: '20kb' }));
 
 app.use('/api/sabores', rotasSabores);
@@ -51,6 +53,7 @@ if (require.main === module) {
             process.exit(1);
         }
         console.log('Pizzaria do Seu João em http://localhost:' + servidor.address().port);
+        console.log('Painel da cozinha em http://localhost:' + servidor.address().port + '/cozinha.html');
     });
 }
 

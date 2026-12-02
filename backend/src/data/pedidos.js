@@ -68,6 +68,46 @@ function listarResumo() {
         .map((pedido) => ({ ...pedido, itens: itens.all(pedido.id) }));
 }
 
+// Painel da cozinha: as consultas abaixo NÃO leem nome, telefone, endereço nem preços.
+const COLUNAS_COZINHA = 'p.id AS numero, p.criado_em AS criadoEm, p.tipo, p.status';
+
+function itensParaCozinha() {
+    return obterBanco().prepare(`
+        SELECT i.quantidade, s.nome AS sabor, i.tamanho
+        FROM itens_pedido i
+        JOIN sabores s ON s.id = i.sabor_id
+        WHERE i.pedido_id = ?
+        ORDER BY i.id`);
+}
+
+// Pedidos nos status pedidos, do mais antigo para o mais novo.
+function listarParaCozinha(listaStatus) {
+    // Cria um "?" para cada status: os valores continuam indo como parâmetros.
+    const marcas = listaStatus.map(() => '?').join(', ');
+    const itens = itensParaCozinha();
+    return obterBanco().prepare(
+        `SELECT ${COLUNAS_COZINHA} FROM pedidos p WHERE p.status IN (${marcas}) ORDER BY p.id`)
+        .all(...listaStatus)
+        .map((pedido) => ({ ...pedido, itens: itens.all(pedido.numero).map((item) => ({ ...item })) }));
+}
+
+function buscarParaCozinha(id) {
+    const pedido = obterBanco().prepare(`SELECT ${COLUNAS_COZINHA} FROM pedidos p WHERE p.id = ?`).get(id);
+    if (!pedido) {
+        return null;
+    }
+    return { ...pedido, itens: itensParaCozinha().all(id).map((item) => ({ ...item })) };
+}
+
+// Atualização condicional: só muda se o status ainda for "de". Devolve se mudou.
+// É um comando único, então dois pedidos simultâneos não avançam duas etapas.
+function mudarStatus(id, de, para) {
+    const resultado = obterBanco().prepare('UPDATE pedidos SET status = ? WHERE id = ? AND status = ?')
+        .run(para, id, de);
+    return Number(resultado.changes) === 1;
+}
+
 module.exports = {
     salvarPedido, anonimizarCriadosAntesDe, buscarPorTelefone, anonimizarPorTelefone, listarResumo,
+    listarParaCozinha, buscarParaCozinha, mudarStatus,
 };
