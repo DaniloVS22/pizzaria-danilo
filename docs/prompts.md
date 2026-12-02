@@ -8,3 +8,7 @@ Se um prompt mudar, escreva uma nova linha e mantenha a antiga.
 | 001 | V3 | Plano do backend (alternativas antes do código) |  |  |
 | 002 | V3 | API com Express, integração com fetch e testes |  |  |
 | 003 | V3 | Revisão de calcularTotal e da rota de pedidos |  |  |
+| 004 | V4 | Plano do banco e perguntas de LGPD e retenção |  |  |
+| 005 | V4 | Migrations, seeds, transação, retenção e testes em SQLite |  |  |
+| 006 | V4 | Pausa para avaliar Docker + MySQL |  |  |
+| 007 | V4 | Retomada definitiva em SQLite, regressão e documentação |  |  |
