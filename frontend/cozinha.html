@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozinha · Pizzaria do Seu João</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js" defer></script>
+    <script src="login.js" defer></script>
+    <script src="cozinha.js" defer></script>
+</head>
+<body>
+
+    <header class="cabecalho cabecalho-cozinha">
+        <p class="cabecalho-pre">Pizzaria do Seu João</p>
+        <h1 class="cabecalho-titulo">Cozinha</h1>
+        <p id="situacao" class="cabecalho-slogan">Carregando pedidos…</p>
+        <nav class="navegacao-interna">
+            <a href="admin.html">Ir para a administração</a>
+            <button type="button" id="botao-sair" class="botao-secundario" hidden>Sair</button>
+        </nav>
+    </header>
+
+    <main class="painel">
+
+        <p id="aviso-conexao" class="aviso-painel aviso-conexao" role="alert" hidden></p>
+        <p id="aviso-acao" class="aviso-painel" role="status" hidden></p>
+
+        <section id="area-login" class="cartao-login" aria-labelledby="titulo-login" hidden>
+            <h2 id="titulo-login" class="secao-titulo">Área restrita</h2>
+            <form id="form-login" class="formulario">
+                <label class="campo">
+                    Senha
+                    <input type="password" id="senha" autocomplete="current-password" maxlength="200" required>
+                </label>
+                <p id="erro-login" class="erros" role="alert" hidden></p>
+                <button type="submit" id="botao-entrar" class="botao">Entrar</button>
+            </form>
+        </section>
+
+        <!-- Uma coluna por status em aberto; os cartões são criados pelo JavaScript -->
+        <div id="area-restrita" class="colunas" hidden>
+            <section class="coluna" aria-labelledby="titulo-novo">
+                <h2 id="titulo-novo" class="secao-titulo">Novos <span id="contador-novo" class="contador">0</span></h2>
+                <ul id="lista-novo" class="lista-pedidos"></ul>
+            </section>
+
+            <section class="coluna" aria-labelledby="titulo-em-preparo">
+                <h2 id="titulo-em-preparo" class="secao-titulo">Em preparo <span id="contador-em_preparo" class="contador">0</span></h2>
+                <ul id="lista-em_preparo" class="lista-pedidos"></ul>
+            </section>
+
+            <section class="coluna" aria-labelledby="titulo-pronto">
+                <h2 id="titulo-pronto" class="secao-titulo">Prontos <span id="contador-pronto" class="contador">0</span></h2>
+                <ul id="lista-pronto" class="lista-pedidos"></ul>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="rodape">
+        <p>Uso interno · Sem dados pessoais dos clientes</p>
+    </footer>
+
+</body>
+</html>

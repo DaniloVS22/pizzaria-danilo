@@ -239,50 +239,7 @@ body {
 }
 
 /* =========================================================
-   8. SABOR ESGOTADO
-   ========================================================= */
-.cartao-sabor.esgotado {
-    border-top-color: #c9bfb5;
-    background-color: #f6f1ea;
-}
-
-.cartao-sabor.esgotado:hover {
-    transform: none;           /* não "levanta" ao passar o mouse */
-    box-shadow: none;
-}
-
-.cartao-sabor.esgotado .sabor-nome,
-.cartao-sabor.esgotado .pilula {
-    color: var(--texto-suave);
-    opacity: 0.6;
-}
-
-.cartao-sabor.esgotado .opcao-tamanho {
-    cursor: not-allowed;
-}
-
-/* no esgotado, nenhuma pílula aparece "selecionada" */
-.cartao-sabor.esgotado .opcao-tamanho input:checked + .pilula {
-    background-color: transparent;
-    border-color: var(--borda);
-    color: var(--texto-suave);
-}
-
-.selo-esgotado {
-    align-self: flex-start;
-    margin-top: -0.5rem;
-    padding: 0.15rem 0.6rem;
-    font-size: 0.75rem;
-    font-weight: bold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--vermelho);
-    border: 1px solid var(--vermelho);
-    border-radius: 999px;
-}
-
-/* =========================================================
-   9. CARRINHO (fica parado ao rolar a página)
+   8. CARRINHO (fica parado ao rolar a página)
    ========================================================= */
 .carrinho {
     position: sticky;
@@ -448,8 +405,56 @@ body {
     border-radius: 8px;
 }
 
+/* --- Confirmação do pedido e aviso de servidor --- */
+.confirmacao {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+    color: var(--verde);
+    background-color: var(--verde-claro);
+    border: 1px solid var(--verde);
+    border-radius: 8px;
+}
+
+.confirmacao p {
+    margin: 0 0 0.25rem;
+}
+
+.confirmacao a {
+    font-weight: bold;
+    color: var(--verde);
+}
+
+.botao-novo-pedido {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--verde);
+    background: none;
+    border: 1px solid var(--verde);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.aviso-demonstracao {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--vermelho-escuro);
+}
+
+.aviso-privacidade {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+}
+
+.aviso-servidor {
+    color: var(--vermelho);
+}
+
 /* =========================================================
-   10. RODAPÉ
+   9. RODAPÉ
    ========================================================= */
 .rodape {
     padding: 1.5rem 1rem;
@@ -459,7 +464,7 @@ body {
 }
 
 /* =========================================================
-   11. RESPONSIVIDADE: telas até 800px (tablets e celulares)
+   10. RESPONSIVIDADE: telas até 800px (tablets e celulares)
    ========================================================= */
 @media (max-width: 800px) {
     .pagina {
@@ -469,4 +474,224 @@ body {
     .carrinho {
         position: static;             /* no celular o carrinho não fica preso */
     }
+}
+
+/* =========================================================
+   11. PAINEL DA COZINHA (cozinha.html)
+   ========================================================= */
+.cabecalho-cozinha {
+    padding-bottom: 1rem;
+}
+
+.painel {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+.aviso-painel {
+    padding: 0.6rem 0.75rem;
+    background-color: var(--papel);
+    border: 1px solid var(--verde);
+    border-radius: 8px;
+}
+
+.aviso-conexao {
+    color: var(--vermelho-escuro);
+    background-color: #fbeae8;
+    border-color: var(--vermelho);
+}
+
+.colunas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.contador {
+    display: inline-block;
+    min-width: 1.8rem;
+    font-size: 1rem;
+    text-align: center;
+    background-color: var(--verde-claro);
+    border-radius: 999px;
+}
+
+.lista-pedidos,
+.pedido-itens {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-pedidos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.cartao-pedido {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem;
+    background-color: var(--papel);
+    border: 1px solid var(--borda);
+    border-top: 4px solid var(--vermelho);
+    border-radius: var(--raio);
+}
+
+.pedido-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.pedido-numero {
+    font-family: var(--fonte-titulo);
+    font-size: 1.2rem;
+}
+
+.pedido-hora,
+.coluna-vazia {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.pedido-tipo {
+    align-self: flex-start;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.tipo-entrega {
+    color: var(--vermelho);
+}
+
+.tipo-retirada {
+    color: var(--verde);
+}
+
+@media (max-width: 800px) {
+    .colunas {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   12. ÁREA RESTRITA: login e administração
+   ========================================================= */
+.navegacao-interna {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.navegacao-interna a {
+    color: var(--verde);
+    font-weight: bold;
+}
+
+.cartao-login,
+.bloco-admin {
+    margin: 0 auto 1.5rem;
+    padding: 1.25rem;
+    background-color: var(--papel);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.cartao-login {
+    max-width: 360px;
+}
+
+.linha-campos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.linha-campos .botao {
+    flex: 0 0 auto;
+}
+
+.campo-nome {
+    flex: 1 1 14rem;
+}
+
+.campo-preco {
+    flex: 0 1 7rem;
+}
+
+.lista-sabores {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cartao-admin {
+    padding: 1rem;
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--verde);
+    border-radius: 8px;
+}
+
+.cartao-admin.fora-do-cardapio {
+    border-left-color: var(--vermelho);
+    background-color: #f6f1ea;
+}
+
+.acoes-sabor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.situacao-sabor {
+    min-width: 6.5rem;
+    font-weight: bold;
+}
+
+.botao-secundario {
+    padding: 0.35rem 0.75rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--verde);
+    background: none;
+    border: 1px solid var(--verde);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.botao-secundario:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mensagem-admin {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--verde);
+}
+
+.mensagem-admin:empty {
+    display: none;
+}
+
+.mensagem-erro {
+    color: var(--vermelho-escuro);
 }

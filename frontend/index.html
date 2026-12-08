@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pizzaria do Seu João</title>
     <link rel="stylesheet" href="style.css">
+    <script src="config.js" defer></script>
     <script src="script.js" defer></script>
 </head>
 <body>
@@ -53,7 +54,7 @@
                 <strong id="total">R$ 0,00</strong>
             </div>
 
-            <!-- FINALIZAÇÃO: dados do cliente (não são salvos em lugar nenhum) -->
+            <!-- FINALIZAÇÃO: os dados vão para o servidor e são gravados no banco -->
             <form id="formulario-pedido" class="formulario" novalidate>
                 <h3 class="formulario-titulo">Finalizar pedido</h3>
 
@@ -86,7 +87,23 @@
 
                 <ul id="erros" class="erros" role="alert" hidden></ul>
 
-                <button type="submit" class="botao botao-enviar">Enviar pedido pelo WhatsApp</button>
+                <button type="submit" id="botao-enviar" class="botao botao-enviar" disabled>Enviar pedido pelo WhatsApp</button>
+
+                <div id="confirmacao" class="confirmacao" role="status" hidden>
+                    <p id="confirmacao-texto"></p>
+                    <a id="link-whatsapp" target="_blank" rel="noopener">Abrir o WhatsApp</a>
+                    <button type="button" id="botao-novo-pedido" class="botao-novo-pedido">Fazer novo pedido</button>
+                </div>
+
+                <p class="aviso-demonstracao">
+                    <strong>Demonstração acadêmica:</strong> use somente dados fictícios.
+                </p>
+
+                <p class="aviso-privacidade">
+                    Usamos nome, telefone e endereço (só na entrega) apenas para preparar, entregar
+                    e confirmar o pedido. No sistema, esses dados são apagados após
+                    <span id="dias-retencao">90</span> dias.
+                </p>
             </form>
         </aside>
 
