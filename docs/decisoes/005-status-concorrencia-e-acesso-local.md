@@ -22,3 +22,6 @@ aceitando apenas `localhost`, `127.0.0.1` e `[::1]`.
 - Piora: não dá para usar o painel em outro aparelho, como um tablet na cozinha,
   antes de haver autenticação e uma revisão dessa trava. Não há como desfazer um
   avanço feito por engano.
+
+**Atualização (V6):** a autenticação foi adicionada (ADR-006). O acesso continua
+restrito a este computador até a publicação.
