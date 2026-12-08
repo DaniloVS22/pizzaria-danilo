@@ -57,3 +57,57 @@ direto: não criei uma camada extra só para isso.
 
 **Testes.** Antes: 112 passando. Depois: 114. Dois testes que chamavam a
 `calcularResumo` antiga foram ajustados, com os mesmos valores esperados.
+
+## 2. Aberto/fechado (OCP): as transições de status
+
+**Problema.** A regra era uma sequência de `if`. Cada estado novo obrigava a
+mexer no corpo da função, com risco de quebrar os caminhos que já funcionavam.
+
+**Antes** (`services/proximoStatus.js`):
+
+```js
+function proximoStatus(statusAtual, tipo) {
+    if (statusAtual === 'novo') return 'em_preparo';
+    if (statusAtual === 'em_preparo') return 'pronto';
+    if (statusAtual === 'pronto' && tipo === 'entrega') return 'entregue';
+    if (statusAtual === 'pronto' && tipo === 'retirada') return 'retirado';
+    return null;
+}
+```
+
+**Depois:**
+
+```js
+const TRANSICOES = {
+    novo: 'em_preparo',
+    em_preparo: 'pronto',
+    pronto: { entrega: 'entregue', retirada: 'retirado' },
+};
+
+function proximoStatus(statusAtual, tipo) {
+    const regra = procurar(TRANSICOES, statusAtual);
+    return regra !== null && typeof regra === 'object' ? procurar(regra, tipo) : regra;
+}
+```
+
+**Princípio.** Aberto para extensão, fechado para modificação: o fluxo cresce
+mudando a tabela, e a função não muda.
+
+**Exemplo de extensão.** Um estado "saiu para entrega" seria só dado:
+
+```js
+pronto: { entrega: 'em_rota', retirada: 'retirado' },
+em_rota: 'entregue',
+```
+
+**Limites, para não exagerar na defesa.**
+- Ainda seria preciso incluir `em_rota` em `STATUS` e `STATUS_ABERTOS` e dar um
+  nome ao botão e à coluna em `frontend/cozinha.js`.
+- O **cancelamento não entra nesta tabela**: ela guarda o único passo para a
+  frente, e cancelar é outra ação, com regra própria.
+
+**Alternativa descartada.** Uma classe para cada estado: muito código para três
+linhas de regra.
+
+**Testes.** Antes e depois: 115 passando, sem alterar nenhum teste, incluindo
+todas as transições inválidas e entradas estranhas.
