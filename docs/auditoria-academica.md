@@ -32,7 +32,8 @@ avançadas. Peça-os ao professor.
 
 **4. Antes da entrega final**
 
-- [ ] V8: refatorações, evoluções, ADRs, testes e tags (p. 18 a 20).
+- [x] V8: três refatorações SOLID, no branch local `feature/v8-solid`.
+- [ ] V8: evoluções, ADRs, testes e tags (p. 18 a 20).
 - [ ] Relatório reflexivo (p. 24); material em `evidencias-relatorio.md`.
 - [ ] Preparar a defesa oral (p. 24).
 
@@ -82,7 +83,7 @@ avançadas. Peça-os ao professor.
 | V7 | Diário e 3 perguntas | 17 | CONCLUÍDO | |
 | V7 | Tag `v7` | 24 | CONCLUÍDO | Enviar no Classroom |
 | V8 | Lista comparativa com o cardápio real | 18 | DEPENDENTE DO ALUNO | |
-| V8 | 3 refatorações SOLID | 19 | PENDENTE | Aprovadas em `plano-v8.md` |
+| V8 | 3 refatorações SOLID com antes e depois | 19 | CONCLUÍDO | `refatoracoes-solid.md`, branch `feature/v8-solid` (não publicado) |
 | V8 | 3 evoluções, issues, ADRs, testes, tags | 19, 20 | PENDENTE | |
 | V8 | PR de cada evolução revisado por colega | 20 | DEPENDENTE DO ALUNO | |
 | V8 | Diário e 3 perguntas | 20 | DEPENDENTE DO ALUNO | |
