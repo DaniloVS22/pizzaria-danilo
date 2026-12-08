@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const codigo = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'cozinha.js'), 'utf8');
+const ler = (nome) => fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', nome), 'utf8');
+const codigo = ler('login.js') + ler('cozinha.js');  // na ordem em que a página carrega
 const esperar = () => new Promise((pronto) => setImmediate(pronto));
 
 function criarElementoFalso() {
@@ -118,4 +119,29 @@ test('painel explica o conflito (409) e recarrega a lista', async () => {
     painel.requisicoes[2].responder([pedido('pronto', 'retirado')]);
     await esperar();
     assert.equal(cartoes(painel, 'pronto').length, 1);
+});
+
+test('V6: sem sessão a tela pede a senha e apaga os pedidos', async () => {
+    const painel = abrirPainel();
+    painel.requisicoes[0].responder([pedido('novo', 'em_preparo')]);
+    await esperar();
+    assert.equal(painel.elementos['area-restrita'].hidden, false);
+
+    painel.intervalos[0].acao();
+    painel.requisicoes[1].responder({ erros: [] }, 401);           // sessão venceu
+    await esperar();
+    assert.equal(painel.elementos['area-login'].hidden, false);
+    assert.equal(painel.elementos['area-restrita'].hidden, true);
+    assert.equal(cartoes(painel, 'novo').length, 0);
+    assert.equal(painel.elementos['aviso-conexao'].hidden, true);  // não é queda do servidor
+});
+
+test('V6: depois de entrar, uma lista vazia aparece como "Nenhum pedido"', async () => {
+    const painel = abrirPainel();
+    painel.requisicoes[0].responder({ erros: [] }, 401);
+    await esperar();
+    painel.intervalos[0].acao();
+    painel.requisicoes[1].responder([]);
+    await esperar();
+    assert.equal(painel.elementos['lista-novo'].filhos[0].textContent, 'Nenhum pedido.');
 });

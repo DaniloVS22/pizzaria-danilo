@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração · Pizzaria do Seu João</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="login.js" defer></script>
+    <script src="admin.js" defer></script>
+</head>
+<body>
+
+    <header class="cabecalho cabecalho-cozinha">
+        <p class="cabecalho-pre">Pizzaria do Seu João</p>
+        <h1 class="cabecalho-titulo">Administração</h1>
+        <nav class="navegacao-interna">
+            <a href="cozinha.html">Ir para a cozinha</a>
+            <button type="button" id="botao-sair" class="botao-secundario" hidden>Sair</button>
+        </nav>
+    </header>
+
+    <main class="painel">
+
+        <p id="aviso-pagina" class="aviso-painel aviso-conexao" role="alert" hidden></p>
+
+        <section id="area-login" class="cartao-login" aria-labelledby="titulo-login" hidden>
+            <h2 id="titulo-login" class="secao-titulo">Área restrita</h2>
+            <form id="form-login" class="formulario">
+                <label class="campo">
+                    Senha
+                    <input type="password" id="senha" autocomplete="current-password" maxlength="200" required>
+                </label>
+                <p id="erro-login" class="erros" role="alert" hidden></p>
+                <button type="submit" id="botao-entrar" class="botao">Entrar</button>
+            </form>
+        </section>
+
+        <div id="area-restrita" hidden>
+
+            <section class="bloco-admin" aria-labelledby="titulo-taxa">
+                <h2 id="titulo-taxa" class="secao-titulo">Taxa de entrega</h2>
+                <form id="form-taxa" class="linha-campos" novalidate>
+                    <label class="campo campo-preco">
+                        Valor (R$)
+                        <input type="text" id="taxa-entrega" inputmode="decimal" autocomplete="off">
+                    </label>
+                    <button type="submit" class="botao">Salvar taxa</button>
+                </form>
+                <p id="mensagem-taxa" class="mensagem-admin" role="status"></p>
+            </section>
+
+            <section class="bloco-admin" aria-labelledby="titulo-novo-sabor">
+                <h2 id="titulo-novo-sabor" class="secao-titulo">Novo sabor</h2>
+                <form id="form-novo" class="linha-campos" novalidate>
+                    <label class="campo campo-nome">
+                        Nome
+                        <input type="text" id="novo-nome" maxlength="60" autocomplete="off">
+                    </label>
+                    <label class="campo campo-preco">
+                        P (R$)
+                        <input type="text" id="novo-P" inputmode="decimal" autocomplete="off">
+                    </label>
+                    <label class="campo campo-preco">
+                        M (R$)
+                        <input type="text" id="novo-M" inputmode="decimal" autocomplete="off">
+                    </label>
+                    <label class="campo campo-preco">
+                        G (R$)
+                        <input type="text" id="novo-G" inputmode="decimal" autocomplete="off">
+                    </label>
+                    <button type="submit" class="botao">Cadastrar</button>
+                </form>
+                <p id="mensagem-novo" class="mensagem-admin" role="status"></p>
+            </section>
+
+            <section class="bloco-admin" aria-labelledby="titulo-sabores">
+                <h2 id="titulo-sabores" class="secao-titulo">Sabores</h2>
+                <p class="secao-instrucao">Esgotados e desativados não aparecem para o cliente. Nada é apagado.</p>
+                <ul id="lista-sabores" class="lista-sabores"></ul>
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="rodape">
+        <p>Uso interno, somente neste computador</p>
+    </footer>
+
+</body>
+</html>

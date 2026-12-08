@@ -112,10 +112,9 @@ function adicionarAoCarrinho(idSabor, tamanho, quantidade) {
 
     const sabor = buscarSabor(idSabor);
 
-    // Segunda camada de proteção: mesmo que alguém reative o botão
-    // pelo DevTools, sabor esgotado não entra no carrinho.
-    if (!sabor || !sabor.disponivel) {
-        alert('Este sabor está esgotado.');
+    // Esgotados e desativados nem chegam à tela; o servidor também os recusa.
+    if (!sabor) {
+        alert('Este sabor não está mais disponível.');
         return;
     }
 
@@ -169,15 +168,9 @@ function criarCartaoSabor(sabor) {
     const cartao = criarElemento('article', 'cartao-sabor');
     cartao.appendChild(criarElemento('h3', 'sabor-nome', sabor.nome));
 
-    // Primeira camada de proteção: sabor esgotado aparece sinalizado e desabilitado.
-    if (!sabor.disponivel) {
-        cartao.classList.add('esgotado');
-        cartao.appendChild(criarElemento('span', 'selo-esgotado', 'Esgotado'));
-    }
 
     // --- Tamanhos P, M, G ---
     const grupoTamanhos = criarElemento('fieldset', 'tamanhos');
-    grupoTamanhos.disabled = !sabor.disponivel;
     grupoTamanhos.appendChild(criarElemento('legend', '', 'Tamanho'));
 
     for (const tamanho of configuracao.tamanhos) {
@@ -207,13 +200,10 @@ function criarCartaoSabor(sabor) {
     campoQuantidade.min = '1';
     campoQuantidade.max = String(configuracao.quantidadeMaxima);
     campoQuantidade.value = '1';
-    campoQuantidade.disabled = !sabor.disponivel;
     rotuloQuantidade.appendChild(campoQuantidade);
 
-    const textoBotao = sabor.disponivel ? 'Adicionar' : 'Indisponível';
-    const botao = criarElemento('button', 'botao botao-adicionar', textoBotao);
+    const botao = criarElemento('button', 'botao botao-adicionar', 'Adicionar');
     botao.type = 'button';
-    botao.disabled = !sabor.disponivel;
 
     // Evento de clique: esta função "lembra" do sabor, do grupo e do campo
     // deste cartão, por isso sabe exatamente qual pizza adicionar.
@@ -243,6 +233,9 @@ function renderizarCardapio() {
     divCardapio.innerHTML = '';  // limpa antes de desenhar
     for (const sabor of sabores) {
         divCardapio.appendChild(criarCartaoSabor(sabor));
+    }
+    if (sabores.length === 0) {
+        divCardapio.appendChild(criarElemento('p', 'aviso-servidor', 'Nenhum sabor disponível no momento.'));
     }
 }
 
@@ -375,23 +368,69 @@ async function buscarJson(url) {
     return resposta.json();
 }
 
+// Troca o cardápio e tira do carrinho o que saiu dele. Devolve os nomes retirados.
+function aplicarCardapio(novos) {
+    const retirados = [];
+    for (let indice = carrinho.length - 1; indice >= 0; indice--) {
+        const idSabor = carrinho[indice].idSabor;
+        if (!novos.some((sabor) => sabor.id === idSabor)) {
+            const nome = buscarSabor(idSabor).nome;
+            if (!retirados.includes(nome)) {
+                retirados.unshift(nome);
+            }
+            carrinho.splice(indice, 1);
+        }
+    }
+    sabores = novos;
+    return retirados;
+}
+
+function avisoDeRetirados(nomes) {
+    return { campo: null, mensagem: 'Saiu do cardápio e foi retirado do carrinho: ' + nomes.join(', ') + '.' };
+}
+
 // Busca o cardápio e as regras. Sem eles não é possível fazer pedido.
+// Devolve os nomes dos sabores retirados do carrinho.
 async function carregarDados() {
+    let retirados;
     try {
-        configuracao = await buscarJson('/api/configuracao');
-        sabores = await buscarJson('/api/sabores');
+        const novaConfiguracao = await buscarJson('/api/configuracao');
+        const novos = await buscarJson('/api/sabores');
+        configuracao = novaConfiguracao;
+        retirados = aplicarCardapio(novos);
     } catch (erro) {
         const divCardapio = document.getElementById('cardapio');
         divCardapio.innerHTML = '';
         divCardapio.appendChild(criarElemento('p', 'aviso-servidor',
             'Não foi possível carregar o cardápio. Inicie o servidor e acesse http://localhost:3000.'));
-        return;
+        return [];
     }
 
     document.getElementById('dias-retencao').textContent = configuracao.diasRetencao;
     renderizarCardapio();
     renderizarCarrinho();
     document.getElementById('botao-enviar').disabled = false;
+    return retirados;
+}
+
+// Ao voltar para a aba: se o cardápio mudou (esgotou, preço, taxa), redesenha.
+async function atualizarCardapio() {
+    if (enviando || document.hidden) {
+        return;
+    }
+    try {
+        const novaConfiguracao = await buscarJson('/api/configuracao');
+        const novos = await buscarJson('/api/sabores');
+        if (enviando || JSON.stringify([novaConfiguracao, novos]) === JSON.stringify([configuracao, sabores])) {
+            return;
+        }
+    } catch {
+        return;   // sem servidor: a tela fica como está e o envio avisará
+    }
+    const retirados = await carregarDados();
+    if (retirados.length > 0) {
+        mostrarErros([avisoDeRetirados(retirados)]);
+    }
 }
 
 let enviando = false;     // há um envio em andamento
@@ -467,7 +506,9 @@ async function enviarPedido(evento) {
         return;
     }
     if (status !== 201) {
-        mostrarErros(dados.erros);
+        // 404 ou 409: o cardápio mudou desde que a página foi aberta.
+        const retirados = status === 404 || status === 409 ? await carregarDados() : [];
+        mostrarErros(retirados.length > 0 ? [...dados.erros, avisoDeRetirados(retirados)] : dados.erros);
         return;
     }
 
@@ -497,6 +538,8 @@ document.getElementById('botao-novo-pedido').addEventListener('click', fazerNovo
 for (const radio of document.querySelectorAll('input[name="tipo"]')) {
     radio.addEventListener('change', alternarTipoPedido);
 }
+
+document.addEventListener('visibilitychange', atualizarCardapio);
 
 alternarTipoPedido();  // o navegador pode lembrar a opção marcada ao recarregar
 carregarDados();

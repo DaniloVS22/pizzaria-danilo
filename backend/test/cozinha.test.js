@@ -2,7 +2,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-require('./apoio');  // banco temporário: precisa vir antes do resto
+const { entrar } = require('./apoio');  // banco temporário: precisa vir antes do resto
 const app = require('../src/server');
 const { obterBanco } = require('../src/db/conexao');
 const { mudarStatus } = require('../src/data/pedidos');
@@ -10,10 +10,12 @@ const { proximoStatus, STATUS } = require('../src/services/proximoStatus');
 
 let servidor;
 let base;
+let cookie;
 
 before(async () => {
     await new Promise((pronto) => { servidor = app.listen(0, '127.0.0.1', pronto); });
     base = 'http://127.0.0.1:' + servidor.address().port;
+    cookie = await entrar(base);
 });
 
 after(() => servidor.close());
@@ -21,7 +23,7 @@ after(() => servidor.close());
 async function chamar(metodo, caminho, corpo, tipoDeConteudo = 'application/json') {
     const resposta = await fetch(base + caminho, {
         method: metodo,
-        headers: corpo === undefined ? {} : { 'Content-Type': tipoDeConteudo },
+        headers: { Cookie: cookie, ...(corpo === undefined ? {} : { 'Content-Type': tipoDeConteudo }) },
         body: typeof corpo === 'string' || corpo === undefined ? corpo : JSON.stringify(corpo),
     });
     return { status: resposta.status, cabecalhos: resposta.headers, dados: await resposta.json() };
@@ -162,7 +164,7 @@ test('concorrência: a gravação só vale se o status ainda for o que foi lido'
 
 test('403: endereço que não é deste computador é recusado', async () => {
     const pedirComo = (host) => new Promise((pronto, falhou) => {
-        http.get({ host: '127.0.0.1', port: servidor.address().port, path: '/api/pedidos', headers: { host } },
+        http.get({ host: '127.0.0.1', port: servidor.address().port, path: '/api/pedidos', headers: { host, cookie } },
             (resposta) => { resposta.resume(); pronto(resposta.statusCode); }).on('error', falhou);
     });
     for (const host of ['exemplo.com', '192.168.0.10:3000', 'localhost.exemplo.com']) {

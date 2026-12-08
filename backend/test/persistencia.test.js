@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const net = require('node:net');
 const { spawn, execFileSync } = require('node:child_process');
-const { caminho } = require('./apoio');  // banco temporário: precisa vir antes do resto
+const { caminho, entrar, SENHA } = require('./apoio');  // banco temporário: precisa vir antes do resto
 const { obterBanco, fecharBanco } = require('../src/db/conexao');
 
 const pastaBackend = path.join(__dirname, '..');
@@ -92,20 +92,28 @@ test('comandos manuais: limpar-dados, ver-pedidos e titular', () => {
 });
 
 test('V5: status sobrevive a reiniciar e dois servidores não avançam o mesmo pedido duas vezes', { timeout: 60000 }, async () => {
+    // As sessões ficam na memória de cada processo: é preciso entrar em cada servidor.
+    const ligarEEntrar = async () => {
+        const servidor = await ligarServidor();
+        return { ...servidor, cookie: await entrar(servidor.base) };
+    };
     const avancar = (servidor, numero, status) => fetch(servidor.base + '/api/pedidos/' + numero + '/status', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Cookie: servidor.cookie },
         body: JSON.stringify({ status }),
     });
 
-    let servidor = await ligarServidor();
+    let servidor = await ligarEEntrar();
     const { numero } = await pedir(servidor.base);
     assert.equal((await avancar(servidor, numero, 'em_preparo')).status, 200);
     await desligar(servidor);
 
-    servidor = await ligarServidor();
-    const outro = await ligarServidor();    // segundo processo usando o mesmo banco
-    const lista = await (await fetch(servidor.base + '/api/pedidos')).json();
+    const antiga = servidor.cookie;
+    servidor = await ligarEEntrar();
+    const outro = await ligarEEntrar();     // segundo processo usando o mesmo banco
+    const semSessao = await fetch(servidor.base + '/api/pedidos', { headers: { Cookie: antiga } });
+    assert.equal(semSessao.status, 401);    // reiniciar encerra as sessões
+    const lista = await (await fetch(servidor.base + '/api/pedidos', { headers: { Cookie: servidor.cookie } })).json();
     assert.equal(lista.find((p) => p.numero === numero).status, 'em_preparo');
 
     const respostas = await Promise.all([avancar(servidor, numero, 'pronto'), avancar(outro, numero, 'pronto')]);
@@ -137,4 +145,32 @@ test('o servidor não aceita conexões pela rede', { skip: enderecosDeRede.lengt
 
     assert.equal(local, true);
     assert.ok(pelaRede.every((conectou) => !conectou));
+});
+
+test('o log do servidor não mostra senha, cookie nem dados do cliente', { timeout: 60000 }, async () => {
+    const servidor = await ligarServidor();
+    let log = '';
+    for (const fluxo of [servidor.processo.stdout, servidor.processo.stderr]) {
+        fluxo.on('data', (texto) => { log += texto; });
+    }
+    const cookie = await entrar(servidor.base);
+    await fetch(servidor.base + '/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"senha":"' + SENHA,                       // JSON quebrado com a senha dentro
+    });
+    await pedir(servidor.base);
+    // Força um erro interno (500), que é o caso em que o servidor escreve no log.
+    obterBanco().exec("CREATE TRIGGER falha BEFORE INSERT ON pedidos BEGIN SELECT RAISE(ABORT, 'falha proposital'); END");
+    await pedir(servidor.base);
+    await fetch(servidor.base + '/api/admin/sabores', { headers: { Cookie: cookie } });
+    await new Promise((pronto) => setTimeout(pronto, 300));
+    await desligar(servidor);
+    obterBanco().exec('DROP TRIGGER falha');
+    fecharBanco();
+
+    assert.match(log, /falha proposital/);
+    for (const segredo of [SENHA, cookie.split('=')[1], 'Maria Ficticia', '85900000001']) {
+        assert.ok(!log.includes(segredo), 'o log contém um dado sensível');
+    }
 });

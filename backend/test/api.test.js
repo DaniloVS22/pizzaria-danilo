@@ -39,9 +39,9 @@ test('GET /api/sabores devolve o cardápio', async () => {
     const resposta = await fetch(base + '/api/sabores');
     const sabores = await resposta.json();
     assert.equal(resposta.status, 200);
-    assert.equal(sabores.length, 4);
+    assert.equal(sabores.length, 3);                 // V6: o esgotado não aparece
     assert.equal(sabores[0].precos.G, 5000);
-    assert.equal(sabores[3].disponivel, false);
+    assert.ok(sabores.every((sabor) => sabor.disponivel && !('ativo' in sabor)));
 });
 
 test('GET /api/configuracao devolve a taxa do servidor', async () => {
