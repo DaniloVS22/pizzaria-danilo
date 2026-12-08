@@ -20,18 +20,13 @@ Se um prompt mudar, escreva uma nova linha e mantenha a antiga.
 | 013 | V7 | Encerramento da V6 e preparação para produção | funcionou com ajustes | Um sistema em produção precisa de cuidados diferentes do ambiente local. |
 | 014 | V7 | Versionamento da V7 e roteiro da Railway | funcionou | É possível publicar um sistema sem depender do computador pessoal. |
 | 015 | V8 | Auditoria acadêmica e plano da V8 | funcionou | Uma auditoria ajuda a identificar requisitos que passaram despercebidos. |
-| 016 | V8 | Reta final: tag v3, pendências e preparação da V8 |  |  |
-| 017 | V7 | Levantamento dos diários e prompts, sem alterar arquivos |  |  |
-| 018 | V7 | Regularização da documentação da V0 à V7 |  |  |
-| 019 | V7 e V8 | Encerramento da V7, refatorações SOLID e plano das evoluções |  |  |
-| 020 | V8 | Implementação das três evoluções |  |  |
-| 021 | Final | Auditoria final e consolidação para a entrega |  |  |
+| 016 | V8 | Reta final: tag v3, pendências e preparação da V8 | funcionou com ajustes | Só a tag `v3` foi feita antes de a prioridade mudar; pedidos grandes podem precisar ser divididos. |
+| 017 | V7 | Levantamento dos diários e prompts, sem alterar arquivos | funcionou | Antes de alterar, vale ver o que já está preenchido e o que falta. |
+| 018 | V7 | Regularização da documentação da V0 à V7 | funcionou | Registrar decisões, testes e alterações facilita entender o projeto. |
+| 019 | V7 e V8 | Encerramento da V7, refatorações SOLID e plano das evoluções | funcionou | Testes escritos antes ajudam a refatorar sem mudar o comportamento. |
+| 020 | V8 | Implementação das três evoluções | falhou | Não foi concluído: interrompido na primeira evolução (pagamento), com 3 testes falhando, para priorizar a entrega. |
+| 021 | Final | Auditoria final e consolidação para a entrega | funcionou | Antes de entregar, é preciso testar um clone limpo e registrar o que não foi feito. |
+| 022 | Final | Relatório reflexivo, auditoria de segurança e publicação | funcionou | Com o repositório público, é preciso conferir também o histórico e as mensagens, não só os arquivos atuais. |
 
-## Evidências dos prompts 016 a 021 (resultado a classificar pelo aluno)
-
-- 016: a tag `v3` foi criada; o restante foi suspenso pelo pedido seguinte.
-- 017: conteúdo dos diários e linhas pendentes apresentados; nenhum arquivo alterado.
-- 018: diários, registro de prompts, auditoria e README atualizados em um branch próprio.
-- 019: V7 homologada e marcada; resultado das refatorações em `refatoracoes-solid.md` (branch `feature/v8-solid`).
-- 020: interrompido na primeira evolução (pagamento), incompleta e fora da `main`.
-- 021: documentação revisada e `main` consolidada.
+**Nota:** as linhas 016 a 022 foram preenchidas pela IA, a pedido do aluno, com
+base nos registros do desenvolvimento.

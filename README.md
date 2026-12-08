@@ -79,12 +79,14 @@ Segurança do site publicado: na pasta `backend/`,
 | [docs/decisoes/](docs/decisoes/) | Decisões de arquitetura (ADRs) |
 | [docs/seguranca-lgpd.md](docs/seguranca-lgpd.md) | Dados pessoais e segurança |
 | [docs/refatoracoes-solid.md](docs/refatoracoes-solid.md) | Refatorações da V8 |
+| [docs/relatorio-reflexivo.md](docs/relatorio-reflexivo.md) | Relatório reflexivo do aluno |
 | [docs/auditoria-academica.md](docs/auditoria-academica.md) | Situação de cada requisito |
 
 ## Uso de IA
 
-Projeto desenvolvido com apoio de IA (Claude Code): planejamento, código, testes,
-revisões e documentação. As decisões e os testes do aluno estão nos diários.
+Projeto desenvolvido com apoio de IA. O ChatGPT ajudou a organizar o projeto,
+escrever os pedidos e estudar os conceitos; o Claude Code fez a execução técnica:
+código, testes, revisões e documentação. As decisões e os testes do aluno estão nos diários.
 
 ## Estrutura de pastas
 
