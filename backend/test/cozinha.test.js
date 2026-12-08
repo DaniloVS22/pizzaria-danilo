@@ -189,3 +189,17 @@ test('proximoStatus: entradas estranhas', () => {
         assert.equal(proximoStatus('pronto', tipo), null, String(tipo));
     }
 });
+
+test('409: se outra pessoa gravar entre a leitura e a escrita, avisa e não muda', async () => {
+    const numero = await criarPedido();
+    // O gatilho faz o UPDATE não alterar nada, como se o status já tivesse mudado.
+    obterBanco().exec('CREATE TEMP TRIGGER alheio BEFORE UPDATE ON pedidos BEGIN SELECT RAISE(IGNORE); END');
+    try {
+        const { status, dados } = await avancar(numero, 'em_preparo');
+        assert.equal(status, 409);
+        assert.equal(dados.erros[0].mensagem, 'O pedido nº ' + numero + ' acabou de ser alterado por outra pessoa.');
+    } finally {
+        obterBanco().exec('DROP TRIGGER alheio');
+    }
+    assert.equal(lerStatus(numero), 'novo');
+});
