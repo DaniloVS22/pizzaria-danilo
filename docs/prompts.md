@@ -17,3 +17,4 @@ Se um prompt mudar, escreva uma nova linha e mantenha a antiga.
 | 010 | V5 | Encerramento da V5 e plano da V6 |  |  |
 | 011 | V6 | Administração, autenticação, migration e histórico |  |  |
 | 012 | V6 | Retomada, validação da V6 e pesquisa de hospedagem |  |  |
+| 013 | V7 | Encerramento da V6 e preparação para produção |  |  |

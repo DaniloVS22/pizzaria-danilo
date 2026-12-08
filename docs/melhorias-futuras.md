@@ -37,3 +37,9 @@ continua pendente.
 | Duas edições do mesmo sabor ao mesmo tempo: vale a última | Quando houver mais editores |
 | Backups com dados pessoais não passam pela retenção | V7 (publicação) |
 | Página do cliente parada não atualiza o cardápio sozinha | Melhoria de uso |
+
+## Publicação (V7)
+
+Resolvidos: limite de requisições (revisão 9), HTTPS e cookie `Secure`, bloqueio
+por tentativas agora por IP e backup diário. Os pontos abertos estão em
+[revisao-v7.md](revisao-v7.md). Sessões continuam sumindo ao reiniciar.
