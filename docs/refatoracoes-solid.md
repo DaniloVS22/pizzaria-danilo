@@ -111,3 +111,62 @@ linhas de regra.
 
 **Testes.** Antes e depois: 115 passando, sem alterar nenhum teste, incluindo
 todas as transições inválidas e entradas estranhas.
+
+## 3. Inversão de dependência (DIP): o serviço da cozinha
+
+**Problema.** A regra da cozinha importava o acesso ao SQLite. Para testar uma
+decisão ("pode avançar?"), era preciso banco; o caso de duas pessoas gravando ao
+mesmo tempo só se reproduzia com um gatilho dentro do banco.
+
+**Antes** (`services/cozinha.js`):
+
+```js
+const { listarParaCozinha, buscarParaCozinha, mudarStatus } = require('../data/pedidos');
+
+function avancarPedido(idTexto, corpo) { /* usa o SQLite importado */ }
+
+module.exports = { listarPedidos, avancarPedido };
+```
+
+**Depois:**
+
+```js
+function criarServicoCozinha({ listarParaCozinha, buscarParaCozinha, mudarStatus }) {
+    function listarPedidos(filtro) { /* igual */ }
+    function avancarPedido(idTexto, corpo) { /* igual */ }
+    return { listarPedidos, avancarPedido };
+}
+```
+
+```js
+// routes/pedidos.js: o único lugar que sabe que é SQLite
+const cozinha = criarServicoCozinha(repositorioPedidos);
+```
+
+**Princípio.** A regra de negócio não depende do detalhe (o banco). Ela declara
+do que precisa, e o detalhe é entregue de fora.
+
+**Benefícios.** Teste com uma lista no lugar do banco, inclusive o conflito
+(`cozinhaServico.test.js`). Trocar o SQLite por MySQL exigiria três funções com
+os mesmos nomes, sem tocar na regra. Atenção: com um banco assíncrono, o serviço
+também precisaria de `await`.
+
+**Decisões.** Uma função que recebe um objeto, sem classes, interfaces ou
+biblioteca de injeção. A montagem fica na rota, que é o único uso.
+
+**Testes.** Antes: 116 passando. Depois: 119.
+
+## O que ficou sem corrigir, de propósito
+
+| Onde | Violação | Por que ficou |
+|---|---|---|
+| `frontend/script.js` | Dados, carrinho, tela e rede no mesmo arquivo (SRP) | Dividir mexe em todo o frontend sem ganho para o pedido |
+| `services/administracao.js` | Acessa o banco direto para abrir transações (DIP) | Um único uso e testes já cobrem |
+| `services/validarPedido.js` | Valida e consulta o cardápio (SRP e DIP) | Separar criaria uma camada só para repassar a busca |
+| `services/retencao.js` | Importa o acesso aos dados (DIP) | Regra pequena, já testada |
+
+## Como mostrar na defesa
+
+- `git log --oneline v7..feature/v8-solid`: cada refatoração tem um commit, quase
+  sempre precedido do teste que fixa o comportamento.
+- `git show <commit>`: o antes e o depois reais.
