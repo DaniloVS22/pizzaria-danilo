@@ -18,7 +18,7 @@ falhas de segurança e problemas de privacidade. Não é auditoria independente.
 
 | Gravidade | Ponto | O que fazer |
 |---|---|---|
-| Média | O limite por IP confia no `X-Real-IP` da hospedagem. A documentação não garante que um valor enviado pelo visitante seja sobrescrito. | Depois de publicar, rodar `npm run verificar`, que testa isso. |
+| Média | O limite por IP confia no `X-Real-IP` da hospedagem. A documentação não garante que um valor enviado pelo visitante seja sobrescrito. | Conferido em 08/12/2026: o aluno rodou `npm run verificar` no site publicado (16/16, incluindo o IP falso). |
 | Média | Qualquer pessoa pode criar pedidos falsos, e não há como cancelar ou apagar um pedido pela tela. | Aceitável na demonstração; para uso real, criar cancelamento e verificação. |
 | Média | O limite geral de 300 pedidos por hora pode ser esgotado de propósito, barrando clientes. | Aceitável na demonstração. |
 | Média | Backups no mesmo volume do banco. | Antes de uso real, copiar para fora da hospedagem. |
@@ -33,9 +33,9 @@ falhas de segurança e problemas de privacidade. Não é auditoria independente.
 
 | Item | Situação |
 |---|---|
-| HTTPS | Exigido pelo código; conferir no link publicado. |
+| HTTPS | Conferido no site publicado (08/12/2026). |
 | Nenhuma senha ou chave no repositório e no histórico | Conferido nos arquivos e commits atuais. |
 | Dados reais de clientes só em produção | Usar somente fictícios. |
 | Rotas de administração protegidas | Sim, com testes. |
 | Logs sem telefone completo | Sim, com testes. |
-| README com como rodar e link | Falta o link. |
+| README com como rodar e link | Sim. |

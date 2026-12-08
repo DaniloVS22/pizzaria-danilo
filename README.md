@@ -8,7 +8,14 @@ acadêmico (IFCE). **Use somente dados fictícios.**
 - **Cozinha:** acompanha os pedidos e avança o status.
 - **Administração:** sabores, preços, disponibilidade e taxa de entrega.
 
-**Link publicado:** ainda não publicado.
+**Link publicado:** https://outstanding-bravery-production-847230d5.up.railway.app
+
+## Uso de IA
+
+Projeto desenvolvido com apoio de IA (Claude Code): planejamento, código, testes,
+revisões e documentação. As decisões e os testes do aluno estão em
+[docs/diario/](docs/diario/), e os pedidos feitos à IA, em
+[docs/prompts.md](docs/prompts.md).
 
 ## Tecnologias
 
