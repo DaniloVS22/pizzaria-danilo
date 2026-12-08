@@ -180,3 +180,12 @@ test('o mesmo servidor entrega o painel', async () => {
         assert.equal((await fetch(base + caminho)).status, 200, caminho);
     }
 });
+
+test('proximoStatus: entradas estranhas', () => {
+    for (const status of [undefined, '', 'toString', '__proto__', 'constructor']) {
+        assert.equal(proximoStatus(status, 'entrega'), null, String(status));
+    }
+    for (const tipo of [undefined, 'toString', '__proto__']) {
+        assert.equal(proximoStatus('pronto', tipo), null, String(tipo));
+    }
+});
