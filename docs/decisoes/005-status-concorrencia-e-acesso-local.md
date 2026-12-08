@@ -25,3 +25,6 @@ aceitando apenas `localhost`, `127.0.0.1` e `[::1]`.
 
 **Atualização (V6):** a autenticação foi adicionada (ADR-006). O acesso continua
 restrito a este computador até a publicação.
+
+**Atualização (V7):** a trava continua fora de produção. Em produção vale o
+endereço público, com HTTPS (ADR-008).

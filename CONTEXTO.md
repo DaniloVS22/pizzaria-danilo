@@ -6,10 +6,11 @@ Fluxo: registrar cliente e pedido (retirada ou entrega), escolher sabor e
 tamanho, avisar se o sabor acabou, calcular o total (+ taxa de entrega),
 avisar a cozinha e confirmar por WhatsApp.
 
-Versão atual: V6 (o que já funciona: cardápio vindo da API, carrinho,
+Versão atual: V7, ainda não publicada (o que já funciona: cardápio vindo da API, carrinho,
 entrega ou retirada, pedido validado e recalculado no servidor, envio pelo link
 wa.me, sabores, preços e pedidos gravados em banco, painel da cozinha com
-atualização automática e administração protegida por senha)
+atualização automática, administração protegida por senha e preparação para
+produção)
 
 Stack atual: HTML/CSS/JS em frontend/ e Node.js 24 + Express em backend/, com
 SQLite pelo módulo nativo node:sqlite (Plano B; veja docs/decisoes/002).
@@ -20,7 +21,11 @@ cozinha em /cozinha.html; administração em /admin.html).
 Antes: copie backend/.env.example para backend/.env e defina ADMIN_SENHA
 (mínimo de 12 caracteres).
 Testes: npm test. Outros: npm run ver-pedidos, npm run limpar-dados,
-npm run titular -- ver|apagar "(DDD) número".
+npm run titular -- ver|apagar "(DDD) número", npm run backup,
+npm run restaurar -- <arquivo> --confirmar.
+
+Produção (docs/decisoes/008 e README): NODE_ENV=production, URL_PUBLICA,
+CAMINHO_BANCO no volume e ADMIN_SENHA no painel da hospedagem.
 
 Banco: backend/dados/pizzaria.db (fora do Git; caminho em CAMINHO_BANCO).
 Tabelas: sabores, precos, pedidos, itens_pedido e configuracoes. Mudanças no
@@ -51,7 +56,7 @@ Convenções: código em português, interface em pt-BR, JavaScript puro,
 commits no padrão feat/fix/docs.
 
 Segurança e privacidade: senha única e sessão por cookie (docs/decisoes/006);
-o servidor só atende este computador até a publicação (docs/decisoes/005); a
+fora de produção o servidor só atende este computador (docs/decisoes/005); a
 cozinha não recebe dados pessoais; coletar só o necessário; sem segredos no
 código; consultas parametrizadas; dados fictícios em desenvolvimento.
 Retenção: dados pessoais anonimizados após 90 dias (decisão do projeto, não

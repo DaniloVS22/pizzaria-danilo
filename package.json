@@ -1,0 +1,14 @@
+{
+  "name": "pizzaria-danilo",
+  "version": "7.0.0",
+  "private": true,
+  "description": "Sistema de pedidos da Pizzaria do Seu João (projeto acadêmico)",
+  "scripts": {
+    "build": "npm ci --omit=dev --prefix backend",
+    "start": "node backend/src/server.js",
+    "test": "npm test --prefix backend"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

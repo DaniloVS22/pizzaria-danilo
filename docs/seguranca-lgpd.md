@@ -34,10 +34,15 @@ preparar, entregar e confirmar o pedido**. Não são usados para promoções.
 
 ## Backups
 
-- A migration da V6 gera uma cópia do banco em `backend/dados/backups/`, fora do
-  Git. Ela **contém os dados pessoais** dos pedidos.
-- A retenção de 90 dias e o comando `titular` **não alteram os backups**. Depois
-  de conferir que a nova versão funciona, apague as cópias à mão.
+- As cópias ficam em `backups/`, ao lado do banco, fora do Git, e **contêm os
+  dados pessoais** dos pedidos.
+- Em produção há um backup por dia, apagado após **7 dias**. Um dado
+  anonimizado ou apagado pode continuar até 7 dias nesses backups.
+- Cópias feitas antes de migration ou restauração, e as manuais, não expiram:
+  apague-as à mão.
+- A retenção de 90 dias e o comando `titular` **não alteram os backups**. A
+  restauração aplica a retenção de novo, mas **traz de volta o que um titular
+  pediu para apagar**: repita o `titular -- apagar` depois de restaurar.
 
 ## Acesso e pedidos do titular
 
@@ -52,14 +57,17 @@ preparar, entregar e confirmar o pedido**. Não são usados para promoções.
 - Coleta mínima e aviso de privacidade abaixo do formulário.
 - O banco (`backend/dados/`) e o arquivo `.env` ficam fora do Git.
 - Consultas parametrizadas, contra SQL Injection.
-- O servidor aceita conexões só do próprio computador (`127.0.0.1`) e recusa
-  (403) requisições feitas por outro nome de endereço.
+- No computador, o servidor aceita conexões só da própria máquina (`127.0.0.1`).
+  Em produção, só pelo endereço público e por HTTPS (ADR-008).
+- Cabeçalhos de segurança (CSP, entre outros) e nenhum CORS liberado.
+- Em produção, limite de requisições por IP. O IP fica só na memória, para essa
+  contagem, e não é gravado no banco nem no log pela aplicação.
 - Nenhuma rota lista dados de clientes. `GET /api/pedidos`, do painel da
   cozinha, devolve só número, horário, tipo, status e itens: a consulta nem lê
   nome, telefone, endereço ou preços (mínimo necessário).
 - Respostas de erro não revelam detalhes do banco.
 - Cozinha e administração exigem senha (sessão de 8 horas, bloqueio após 5
-  erros). A senha fica só no `.env`; o cookie é `HttpOnly` e `SameSite=Strict`.
+  erros do mesmo IP). A senha fica no `.env` ou no painel da hospedagem; o cookie é `HttpOnly` e `SameSite=Strict`.
 - O log do servidor não registra senha, cookie nem dados dos clientes.
 - `PRAGMA secure_delete`: o dado apagado é sobrescrito no arquivo do banco.
 - `npm run ver-pedidos` mostra os pedidos sem dados pessoais.
@@ -68,13 +76,15 @@ preparar, entregar e confirmar o pedido**. Não são usados para promoções.
 
 - A **senha é compartilhada** entre administração e cozinha: não há registro de
   quem mudou status, preços ou taxa. Veja os demais limites no ADR-006.
-- Não publique o servidor na rede ou na internet sem HTTPS e a revisão da V7.
+- A publicação é uma **demonstração**: use somente dados fictícios. A hospedagem
+  fica fora do Brasil, registra os próprios logs de acesso e não foi avaliada
+  para dados reais.
 - O arquivo do banco **não é criptografado**: a proteção depende da conta do
   Windows e do acesso físico ao computador.
 - A retenção **não alcança as mensagens do WhatsApp** (nome, telefone e endereço
   vão no texto), nem cópias manuais do banco. Elas precisam ser apagadas à mão.
 - Com o servidor desligado nada é anonimizado até o próximo início. Ligado, a
   anonimização pode ocorrer até um dia depois do prazo.
-- Não há backup periódico nem registro de quem acessou o banco.
+- Os backups ficam junto do banco. Não há registro de quem acessou o banco.
 - Antes de usar com clientes reais, revise este documento com orientação
   adequada.

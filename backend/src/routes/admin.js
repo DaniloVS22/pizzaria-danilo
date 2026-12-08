@@ -3,12 +3,13 @@ const express = require('express');
 const autenticacao = require('../services/autenticacao');
 const { exigirLogin, conferirOrigem, lerSessao, gravarCookie, apagarCookie } = require('../exigirLogin');
 const administracao = require('../services/administracao');
+const { ipDoCliente } = require('../limites');
 const { listarSabores } = require('../data/sabores');
 
 const rotas = express.Router();
 
 rotas.post('/login', conferirOrigem, (req, res) => {
-    const id = autenticacao.entrar(req.body?.senha);
+    const id = autenticacao.entrar(req.body?.senha, ipDoCliente(req));
     gravarCookie(req, res, id);
     res.set('Cache-Control', 'no-store').json({ ok: true });
 });
