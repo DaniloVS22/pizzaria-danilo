@@ -22,3 +22,18 @@ pedido; resolver isso exige controle no servidor.
 | A lista de abertos vem inteira a cada busca; com muitos pedidos, paginar ou enviar só as mudanças | Quando o volume exigir |
 | Pedidos esquecidos em aberto ficam no painel indefinidamente | Definir a regra de negócio |
 | Sem som ou destaque para pedido novo | Melhoria de uso |
+
+## Administração e autenticação (V6)
+
+A autenticação resolve o ponto "sem senha" da V5; o registro de quem mudou
+continua pendente.
+
+| Ponto | Quando tratar |
+|---|---|
+| Um usuário por pessoa, com perfis (cozinha sem acesso a preços) | Evolução (V8) |
+| Registro de quem alterou status, preços e taxa | Evolução (V8) |
+| HTTPS, cookie `Secure` e revisão do bloqueio por tentativas | V7 (publicação) |
+| Sessões somem ao reiniciar o servidor | V7 (publicação) |
+| Duas edições do mesmo sabor ao mesmo tempo: vale a última | Quando houver mais editores |
+| Backups com dados pessoais não passam pela retenção | V7 (publicação) |
+| Página do cliente parada não atualiza o cardápio sozinha | Melhoria de uso |

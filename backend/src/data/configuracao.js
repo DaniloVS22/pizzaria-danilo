@@ -9,6 +9,10 @@ function lerTaxaEntrega() {
     return obterBanco().prepare('SELECT valor FROM configuracoes WHERE chave = ?').get('taxa_entrega').valor;
 }
 
+function gravarTaxaEntrega(valor) {
+    obterBanco().prepare('UPDATE configuracoes SET valor = ? WHERE chave = ?').run(valor, 'taxa_entrega');
+}
+
 function lerConfiguracao() {
     return {
         taxaEntrega: lerTaxaEntrega(),
@@ -18,4 +22,4 @@ function lerConfiguracao() {
     };
 }
 
-module.exports = { lerConfiguracao, lerTaxaEntrega, QUANTIDADE_MAXIMA, TAMANHOS };
+module.exports = { lerConfiguracao, lerTaxaEntrega, gravarTaxaEntrega, QUANTIDADE_MAXIMA, TAMANHOS };

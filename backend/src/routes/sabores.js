@@ -1,11 +1,11 @@
 const express = require('express');
-const { listarSabores } = require('../data/sabores');
+const { listarCardapio } = require('../data/sabores');
 
 const rotas = express.Router();
 
-// GET /api/sabores: devolve o cardápio.
+// GET /api/sabores: o cardápio do cliente, sem esgotados nem desativados.
 rotas.get('/', (req, res) => {
-    res.json(listarSabores());
+    res.json(listarCardapio());
 });
 
 module.exports = rotas;

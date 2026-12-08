@@ -45,8 +45,8 @@ test('as cinco tabelas existem, com chaves estrangeiras ativas', () => {
     }
     assert.equal(banco.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
     assert.throws(() => banco.prepare(
-        'INSERT INTO itens_pedido (pedido_id, sabor_id, tamanho, quantidade, preco_unitario) VALUES (?, ?, ?, ?, ?)')
-        .run(999, 1, 'G', 1, 5000), /FOREIGN KEY/);
+        'INSERT INTO itens_pedido (pedido_id, sabor_id, nome_sabor, tamanho, quantidade, preco_unitario) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(999, 1, 'Calabresa', 'G', 1, 5000), /FOREIGN KEY/);
 });
 
 test('o banco recusa valores incoerentes', () => {
@@ -156,7 +156,7 @@ test('reabrir o banco não repete migrations nem desfaz preços (seeds não dest
 
     assert.equal(buscarSabor(2).precos.M, 3900);
     assert.equal(buscarSabor(4).disponivel, true);
-    assert.equal(contar('migrations_aplicadas'), 1);
+    assert.equal(contar('migrations_aplicadas'), 2);
     assert.equal(contar('sabores'), 4);
     assert.equal(contar('precos'), 12);
     assert.ok(fs.existsSync(caminho));

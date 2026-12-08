@@ -15,3 +15,5 @@ Se um prompt mudar, escreva uma nova linha e mantenha a antiga.
 | 008 | V4 | Encerramento, versionamento e plano da V5 |  |  |
 | 009 | V5 | Painel da cozinha: transições, polling, concorrência e testes |  |  |
 | 010 | V5 | Encerramento da V5 e plano da V6 |  |  |
+| 011 | V6 | Administração, autenticação, migration e histórico |  |  |
+| 012 | V6 | Retomada, validação da V6 e pesquisa de hospedagem |  |  |

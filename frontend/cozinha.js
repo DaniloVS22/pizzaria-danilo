@@ -14,6 +14,7 @@ const ACOES = {
 
 let pedidos = [];             // última lista recebida
 let conectado = false;
+let semSessao = false;         // o servidor pediu a senha
 let ultimaAtualizacao = null;
 let buscando = false;         // impede duas buscas ao mesmo tempo
 let versao = 0;               // muda a cada alteração de status feita nesta tela
@@ -41,18 +42,31 @@ async function atualizarPainel() {
             // Se um status mudou durante a busca, a resposta pode estar velha: busca de novo.
         } while (versaoDaBusca !== versao);
 
-        if (!resposta.ok || !Array.isArray(resposta.dados)) {
-            throw new Error('resposta inesperada');
+        if (resposta.status === 401) {
+            pedirSenha();     // sem sessão, nenhum pedido fica na tela
+        } else {
+            if (!resposta.ok || !Array.isArray(resposta.dados)) {
+                throw new Error('resposta inesperada');
+            }
+            pedidos = resposta.dados;
+            semSessao = false;
+            ultimaAtualizacao = new Date();
+            mostrarAreaRestrita();
         }
-        pedidos = resposta.dados;
         conectado = true;
-        ultimaAtualizacao = new Date();
     } catch {
         conectado = false;    // mantém a última lista na tela e tenta de novo depois
     } finally {
         buscando = false;
         desenhar();
     }
+}
+
+function pedirSenha() {
+    semSessao = true;
+    pedidos = [];
+    ultimaAtualizacao = null;
+    mostrarLogin();
 }
 
 async function avancar(pedido) {
@@ -73,6 +87,8 @@ async function avancar(pedido) {
         if (resposta.ok) {
             // Mostra o novo status na hora, sem esperar a próxima busca.
             pedidos = pedidos.map((p) => (p.numero === resposta.dados.numero ? resposta.dados : p));
+        } else if (resposta.status === 401) {
+            pedirSenha();
         } else {
             // 409: outra pessoa já avançou este pedido.
             const motivo = resposta.dados.erros?.[0]?.mensagem || 'Não foi possível mudar o status.';
@@ -154,9 +170,11 @@ function criarCartao(pedido) {
 
 function desenharSituacao() {
     const hora = ultimaAtualizacao ? ultimaAtualizacao.toLocaleTimeString('pt-BR') : null;
-    document.getElementById('situacao').textContent = hora
-        ? 'Última atualização às ' + hora
-        : 'Aguardando o servidor…';
+    let situacao = hora ? 'Última atualização às ' + hora : 'Aguardando o servidor…';
+    if (semSessao) {
+        situacao = 'Entre com a senha para ver os pedidos.';
+    }
+    document.getElementById('situacao').textContent = situacao;
 
     const aviso = document.getElementById('aviso-conexao');
     aviso.hidden = conectado;
@@ -174,7 +192,7 @@ function desenhar() {
     desenharSituacao();
 
     // Só recria os cartões quando algo mudou, para não tirar o foco do botão a cada busca.
-    const desenho = JSON.stringify([pedidos, conectado, [...emEnvio]]);
+    const desenho = JSON.stringify([pedidos, conectado, ultimaAtualizacao !== null, [...emEnvio]]);
     if (desenho === desenhoAtual) {
         return;
     }
@@ -195,6 +213,21 @@ function desenhar() {
         document.getElementById(focado)?.focus();
     }
 }
+
+// Depois de entrar ou sair, a lista que estiver a caminho já não vale.
+function recomecar() {
+    versao++;
+    return atualizarPainel();
+}
+
+configurarLogin({
+    aoEntrar: recomecar,
+    aoSair: () => {
+        pedirSenha();
+        desenhar();
+        recomecar();
+    },
+});
 
 atualizarPainel();
 setInterval(atualizarPainel, INTERVALO);

@@ -2,7 +2,7 @@
 const { obterBanco, emTransacao } = require('../db/conexao');
 
 // Grava o pedido e os itens na MESMA transação: ou entram todos, ou nenhum.
-// preco_unitario copia o preço de agora, para o pedido não mudar no futuro.
+// nome_sabor e preco_unitario copiam o cardápio de agora: o pedido não muda no futuro.
 function salvarPedido(dados) {
     const banco = obterBanco();
 
@@ -16,11 +16,11 @@ function salvarPedido(dados) {
         const numero = Number(resultado.lastInsertRowid);
 
         const inserirItem = banco.prepare(`
-            INSERT INTO itens_pedido (pedido_id, sabor_id, tamanho, quantidade, preco_unitario)
-            VALUES (?, ?, ?, ?, ?)`);
+            INSERT INTO itens_pedido (pedido_id, sabor_id, nome_sabor, tamanho, quantidade, preco_unitario)
+            SELECT ?, id, nome, ?, ?, ? FROM sabores WHERE id = ?`);
 
         for (const item of dados.itens) {
-            inserirItem.run(numero, item.idSabor, item.tamanho, item.quantidade, item.precoUnitario);
+            inserirItem.run(numero, item.tamanho, item.quantidade, item.precoUnitario, item.idSabor);
         }
 
         return { numero, ...dados };
@@ -57,9 +57,8 @@ function anonimizarPorTelefone(telefone, agora) {
 function listarResumo() {
     const banco = obterBanco();
     const itens = banco.prepare(`
-        SELECT i.quantidade, s.nome AS sabor, i.tamanho, i.preco_unitario
+        SELECT i.quantidade, i.nome_sabor AS sabor, i.tamanho, i.preco_unitario
         FROM itens_pedido i
-        JOIN sabores s ON s.id = i.sabor_id
         WHERE i.pedido_id = ?
         ORDER BY i.id`);
 
@@ -73,9 +72,8 @@ const COLUNAS_COZINHA = 'p.id AS numero, p.criado_em AS criadoEm, p.tipo, p.stat
 
 function itensParaCozinha() {
     return obterBanco().prepare(`
-        SELECT i.quantidade, s.nome AS sabor, i.tamanho
+        SELECT i.quantidade, i.nome_sabor AS sabor, i.tamanho
         FROM itens_pedido i
-        JOIN sabores s ON s.id = i.sabor_id
         WHERE i.pedido_id = ?
         ORDER BY i.id`);
 }

@@ -76,11 +76,11 @@ function conferirFormatoItens(itens) {
     return { itens: [...agrupados.values()], erros: [] };
 }
 
-// 404 se o sabor não existe; 409 se está esgotado.
+// 404 se o sabor não existe ou foi desativado; 409 se está esgotado.
 function conferirCardapio(itens) {
     const encontrados = itens.map((item) => ({ item, sabor: buscarSabor(item.idSabor) }));
 
-    const inexistente = encontrados.find(({ sabor }) => !sabor);
+    const inexistente = encontrados.find(({ sabor }) => !sabor || !sabor.ativo);
     if (inexistente) {
         throw new ErroPedido(404, [{ campo: null, mensagem: 'Sabor não encontrado (id ' + inexistente.item.idSabor + ').' }]);
     }
@@ -149,4 +149,4 @@ function validarPedido(corpo) {
     return { nome, telefone, tipo, endereco, itens: resultadoItens.itens };
 }
 
-module.exports = { validarPedido, validarItens, normalizarTelefone };
+module.exports = { validarPedido, validarItens, normalizarTelefone, limparTexto };

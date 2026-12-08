@@ -32,6 +32,13 @@ preparar, entregar e confirmar o pedido**. Não são usados para promoções.
   2. uma vez por dia enquanto ele estiver ligado;
   3. manualmente, com `npm run limpar-dados`.
 
+## Backups
+
+- A migration da V6 gera uma cópia do banco em `backend/dados/backups/`, fora do
+  Git. Ela **contém os dados pessoais** dos pedidos.
+- A retenção de 90 dias e o comando `titular` **não alteram os backups**. Depois
+  de conferir que a nova versão funciona, apague as cópias à mão.
+
 ## Acesso e pedidos do titular
 
 - Somente o responsável pela pizzaria acessa o banco.
@@ -51,21 +58,23 @@ preparar, entregar e confirmar o pedido**. Não são usados para promoções.
   cozinha, devolve só número, horário, tipo, status e itens: a consulta nem lê
   nome, telefone, endereço ou preços (mínimo necessário).
 - Respostas de erro não revelam detalhes do banco.
+- Cozinha e administração exigem senha (sessão de 8 horas, bloqueio após 5
+  erros). A senha fica só no `.env`; o cookie é `HttpOnly` e `SameSite=Strict`.
+- O log do servidor não registra senha, cookie nem dados dos clientes.
 - `PRAGMA secure_delete`: o dado apagado é sobrescrito no arquivo do banco.
 - `npm run ver-pedidos` mostra os pedidos sem dados pessoais.
 
 ## Limitações conhecidas
 
-- O painel da cozinha **não tem senha** (a autenticação é da V6). Quem usar este
-  computador pode ver os pedidos e mudar status. Não publique o servidor na rede
-  ou na internet antes disso.
-- Não há registro de quem mudou cada status.
+- A **senha é compartilhada** entre administração e cozinha: não há registro de
+  quem mudou status, preços ou taxa. Veja os demais limites no ADR-006.
+- Não publique o servidor na rede ou na internet sem HTTPS e a revisão da V7.
 - O arquivo do banco **não é criptografado**: a proteção depende da conta do
   Windows e do acesso físico ao computador.
 - A retenção **não alcança as mensagens do WhatsApp** (nome, telefone e endereço
   vão no texto), nem cópias manuais do banco. Elas precisam ser apagadas à mão.
 - Com o servidor desligado nada é anonimizado até o próximo início. Ligado, a
   anonimização pode ocorrer até um dia depois do prazo.
-- Não há backup nem registro de quem acessou o banco.
+- Não há backup periódico nem registro de quem acessou o banco.
 - Antes de usar com clientes reais, revise este documento com orientação
   adequada.
