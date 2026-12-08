@@ -437,6 +437,12 @@ body {
     cursor: pointer;
 }
 
+.aviso-demonstracao {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--vermelho-escuro);
+}
+
 .aviso-privacidade {
     margin: 0;
     font-size: 0.75rem;

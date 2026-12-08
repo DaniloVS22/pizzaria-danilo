@@ -24,7 +24,7 @@ let temporizadorAviso = null;
 
 // Faz a requisição e devolve { ok, status, dados }. Falha de rede ou demora lança erro.
 async function pedirJson(endereco, opcoes = {}) {
-    const resposta = await fetch(endereco, { ...opcoes, signal: AbortSignal.timeout(TEMPO_LIMITE) });
+    const resposta = await fetch(URL_API + endereco, { ...opcoes, signal: AbortSignal.timeout(TEMPO_LIMITE) });
     return { ok: resposta.ok, status: resposta.status, dados: await resposta.json() };
 }
 

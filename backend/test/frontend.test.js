@@ -21,7 +21,8 @@ const contexto = vm.createContext({
     fetch: () => Promise.reject(new Error('sem rede nos testes')),
 });
 
-const codigo = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'script.js'), 'utf8');
+const ler = (nome) => fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', nome), 'utf8');
+const codigo = ler('config.js') + ler('script.js');  // na ordem em que a página carrega
 vm.runInContext(codigo, contexto);
 vm.runInContext('sabores = ' + JSON.stringify(listarSabores()) + '; configuracao = ' + JSON.stringify(lerConfiguracao()), contexto);
 const rodar = (expressao) => vm.runInContext(expressao, contexto);

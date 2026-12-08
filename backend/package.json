@@ -1,18 +1,21 @@
 {
   "name": "pizzaria-backend",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "description": "API de pedidos da Pizzaria do Seu João",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test \"test/**/*.test.js\"",
+    "verificar": "node scripts/verificar-publicacao.js",
+    "backup": "node scripts/backup.js",
+    "restaurar": "node scripts/restaurar.js",
     "limpar-dados": "node scripts/limpar-dados.js",
     "ver-pedidos": "node scripts/ver-pedidos.js",
     "titular": "node scripts/titular.js"
   },
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "dependencies": {
     "express": "5.3.0"

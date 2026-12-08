@@ -1,6 +1,7 @@
 // Proteção das rotas da administração e da cozinha: cookie de sessão e origem.
 const { sessaoValida, DURACAO_SESSAO } = require('./services/autenticacao');
 const ErroPedido = require('./services/erroPedido');
+const { emProducao } = require('./ambiente');
 
 const NOME_COOKIE = 'sessao_pizzaria';
 
@@ -10,7 +11,7 @@ function lerSessao(req) {
 }
 
 // HttpOnly: o JavaScript da página não lê o cookie. SameSite=Strict: outros
-// sites não o enviam. Secure só vale com HTTPS (publicação, na V7).
+// sites não o enviam. Secure: com HTTPS, nunca é enviado sem criptografia.
 function opcoesDoCookie(req) {
     return { httpOnly: true, sameSite: 'strict', path: '/', secure: req.secure };
 }
@@ -23,12 +24,16 @@ function apagarCookie(req, res) {
     res.clearCookie(NOME_COOKIE, opcoesDoCookie(req));
 }
 
+// O endereço das nossas próprias páginas.
+function origemPropria(req) {
+    return emProducao() ? new URL(process.env.URL_PUBLICA).origin : req.protocol + '://' + req.get('host');
+}
+
 // Alterações só valem se vierem das próprias páginas. Outro programa em
 // localhost, em outra porta, conta como o mesmo "site" para o cookie.
 function conferirOrigem(req, res, next) {
     const origem = req.get('origin');
-    if (req.method !== 'GET' && req.method !== 'HEAD' && origem !== undefined &&
-        origem !== req.protocol + '://' + req.get('host')) {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && origem !== undefined && origem !== origemPropria(req)) {
         throw new ErroPedido(403, [{ campo: null, mensagem: 'Origem não permitida.' }]);
     }
     next();

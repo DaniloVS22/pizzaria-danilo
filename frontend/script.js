@@ -360,12 +360,22 @@ function mostrarConfirmacao(pedido, link, aviso) {
 // 6. COMUNICAÇÃO COM O SERVIDOR
 // =========================================================
 
-async function buscarJson(url) {
-    const resposta = await fetch(url);
-    if (!resposta.ok) {
-        throw new Error('Resposta ' + resposta.status);
+// Leituras são repetidas: um site hospedado de graça "acorda" na primeira visita
+// e pode falhar por alguns segundos. (O envio do pedido NÃO é repetido sozinho.)
+async function buscarJson(url, tentativas = 3) {
+    try {
+        const resposta = await fetch(URL_API + url);
+        if (!resposta.ok) {
+            throw new Error('Resposta ' + resposta.status);
+        }
+        return await resposta.json();
+    } catch (erro) {
+        if (tentativas <= 1) {
+            throw erro;
+        }
+        await new Promise((pronto) => setTimeout(pronto, 2000));
+        return buscarJson(url, tentativas - 1);
     }
-    return resposta.json();
 }
 
 // Troca o cardápio e tira do carrinho o que saiu dele. Devolve os nomes retirados.
@@ -402,7 +412,7 @@ async function carregarDados() {
         const divCardapio = document.getElementById('cardapio');
         divCardapio.innerHTML = '';
         divCardapio.appendChild(criarElemento('p', 'aviso-servidor',
-            'Não foi possível carregar o cardápio. Inicie o servidor e acesse http://localhost:3000.'));
+            'Não foi possível carregar o cardápio. Aguarde um instante e recarregue a página.'));
         return [];
     }
 
@@ -488,7 +498,7 @@ async function enviarPedido(evento) {
 
     travarTela(true);
     try {
-        const resposta = await fetch('/api/pedidos', {
+        const resposta = await fetch(URL_API + '/api/pedidos', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(corpo),

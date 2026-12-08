@@ -7,14 +7,43 @@ const rotasAdmin = require('./routes/admin');
 const { senhaConfigurada } = require('./services/autenticacao');
 const ErroPedido = require('./services/erroPedido');
 const { agendarRetencao } = require('./services/retencao');
-const carregarAmbiente = require('./ambiente');
-const somenteLocal = require('./somenteLocal');
-const { obterBanco } = require('./db/conexao');
+const { carregarAmbiente, lerAmbiente } = require('./ambiente');
+const { enderecoPermitido, exigirHttps, cabecalhos } = require('./seguranca');
+const { protegerContraAbuso } = require('./limites');
+const { agendarBackup } = require('./services/backup');
+const { obterBanco, fecharBanco } = require('./db/conexao');
+
+// O .env só é lido quando o servidor é iniciado de verdade (não nos testes).
+if (require.main === module) {
+    carregarAmbiente();
+}
+let ambiente;
+try {
+    ambiente = lerAmbiente();
+} catch (erro) {
+    console.error(erro.message);
+    process.exit(1);
+}
 
 const app = express();
 app.disable('x-powered-by');  // não anuncia a tecnologia do servidor
+if (ambiente.producao) {
+    app.set('trust proxy', 1);  // confia em UM proxy: o da hospedagem, que faz o HTTPS
+}
 
-app.use(somenteLocal);        // até a publicação (V7), só atende endereços deste computador
+// Verificação de saúde da hospedagem. Fica antes das proteções porque chega por
+// outro endereço e sem HTTPS, e não revela nada.
+app.get('/saude', (req, res) => {
+    obterBanco().prepare('SELECT 1').get();
+    res.json({ ok: true });
+});
+
+app.use(cabecalhos(ambiente));
+app.use(enderecoPermitido(ambiente));
+app.use(exigirHttps(ambiente));
+if (ambiente.producao) {
+    protegerContraAbuso(app);
+}
 app.use(express.json({ limit: '20kb' }));
 
 app.use('/api/sabores', rotasSabores);
@@ -45,22 +74,38 @@ app.use((erro, req, res, next) => {
 
 // Só abre a porta quando executado direto (nos testes o app é importado).
 if (require.main === module) {
-    carregarAmbiente();
     obterBanco();       // cria tabelas e dados iniciais antes de aceitar pedidos
     agendarRetencao();  // verifica a retenção agora e depois uma vez por dia
+    if (ambiente.producao) {
+        agendarBackup();
+    }
 
-    const porta = process.env.PORT || 3000;
-    const servidor = app.listen(porta, '127.0.0.1', (erro) => {
+    const servidor = app.listen(ambiente.porta, ambiente.host, (erro) => {
         if (erro) {
             console.error('Não foi possível iniciar o servidor: ' + erro.message);
             process.exit(1);
         }
-        console.log('Pizzaria do Seu João em http://localhost:' + servidor.address().port);
-        console.log('Painel da cozinha em http://localhost:' + servidor.address().port + '/cozinha.html');
-        console.log('Administração em http://localhost:' + servidor.address().port + '/admin.html');
+        const porta = servidor.address().port;
+        if (ambiente.producao) {
+            console.log('Produção: porta ' + porta + ', endereço ' + ambiente.urlPublica.origin);
+            return;
+        }
+        console.log('Pizzaria do Seu João em http://localhost:' + porta);
+        console.log('Painel da cozinha em http://localhost:' + porta + '/cozinha.html');
+        console.log('Administração em http://localhost:' + porta + '/admin.html');
         if (!senhaConfigurada()) {
             console.log('ATENÇÃO: cozinha e administração bloqueadas. Defina ADMIN_SENHA em backend/.env.');
         }
+    });
+
+    // A hospedagem avisa antes de desligar (novo deploy): termina e fecha o banco.
+    process.on('SIGTERM', () => {
+        servidor.close(() => {
+            fecharBanco();
+            console.log('Desligando: banco fechado.');
+            process.exit(0);
+        });
+        setTimeout(() => process.exit(0), 5000).unref();
     });
 }
 

@@ -34,7 +34,7 @@ function mostrarMensagem(elemento, texto, erro) {
 }
 
 async function pedirJson(endereco, metodo = 'GET', corpo) {
-    const resposta = await fetch(endereco, {
+    const resposta = await fetch(URL_API + endereco, {
         method: metodo,
         headers: corpo === undefined ? {} : { 'Content-Type': 'application/json' },
         body: corpo === undefined ? undefined : JSON.stringify(corpo),

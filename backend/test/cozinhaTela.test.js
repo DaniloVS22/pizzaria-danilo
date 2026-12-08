@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ler = (nome) => fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', nome), 'utf8');
-const codigo = ler('login.js') + ler('cozinha.js');  // na ordem em que a página carrega
+const codigo = ler('config.js') + ler('login.js') + ler('cozinha.js');  // na ordem em que a página carrega
 const esperar = () => new Promise((pronto) => setImmediate(pronto));
 
 function criarElementoFalso() {

@@ -1,5 +1,5 @@
 // Mostra os pedidos gravados, sem dados pessoais: npm run ver-pedidos
-require('../src/ambiente')();
+require('../src/ambiente').carregarAmbiente();
 const { listarResumo } = require('../src/data/pedidos');
 const { fecharBanco } = require('../src/db/conexao');
 

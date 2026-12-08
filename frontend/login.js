@@ -27,7 +27,7 @@ function mostrarErroLogin(texto) {
 }
 
 async function enviarSessao(endereco, corpo) {
-    const resposta = await fetch(endereco, {
+    const resposta = await fetch(URL_API + endereco, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(corpo),

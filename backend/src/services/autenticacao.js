@@ -9,9 +9,8 @@ const TEMPO_BLOQUEIO = 15 * 60 * 1000;       // 15 minutos
 const TAMANHO_MINIMO_SENHA = 12;
 const TAMANHO_MAXIMO_SENHA = 200;
 
-const sessoes = new Map();   // identificador -> momento em que expira
-let tentativasErradas = 0;
-let bloqueadoAte = 0;
+const sessoes = new Map();     // identificador -> momento em que expira
+const tentativas = new Map();  // IP -> { erradas, bloqueadoAte }
 
 function falhar(status, mensagem) {
     throw new ErroPedido(status, [{ campo: 'senha', mensagem }]);
@@ -35,35 +34,48 @@ function apagarVencidas() {
     }
 }
 
-function bloquearSeNecessario() {
-    if (Date.now() < bloqueadoAte) {
-        const minutos = Math.ceil((bloqueadoAte - Date.now()) / 60000);
+function bloquearSeNecessario(registro) {
+    if (registro && Date.now() < registro.bloqueadoAte) {
+        const minutos = Math.ceil((registro.bloqueadoAte - Date.now()) / 60000);
         falhar(429, 'Muitas tentativas incorretas. Tente de novo em ' + minutos + ' minuto(s).');
     }
 }
 
+// Conta um erro deste visitante; no quinto, bloqueia só ele.
+function registrarErro(quem) {
+    if (tentativas.size > 1000) {   // não deixa a memória crescer sem fim
+        for (const [ip, registro] of tentativas) {
+            if (Date.now() >= registro.bloqueadoAte) tentativas.delete(ip);
+        }
+    }
+    const registro = tentativas.get(quem) || { erradas: 0, bloqueadoAte: 0 };
+    tentativas.set(quem, registro);
+    registro.erradas++;
+    if (registro.erradas >= MAXIMO_TENTATIVAS) {
+        registro.erradas = 0;
+        registro.bloqueadoAte = Date.now() + TEMPO_BLOQUEIO;
+    }
+    bloquearSeNecessario(registro);
+}
+
 // Confere a senha e devolve o identificador de uma sessão nova.
-function entrar(tentativa) {
+// "quem" é o IP: o bloqueio de um visitante não trava os outros.
+function entrar(tentativa, quem) {
     if (!senhaConfigurada()) {
         falhar(503, 'Acesso bloqueado: defina ADMIN_SENHA (mínimo de ' + TAMANHO_MINIMO_SENHA +
             ' caracteres) em backend/.env e reinicie o servidor.');
     }
-    bloquearSeNecessario();  // bloqueado, nem a senha certa entra
+    bloquearSeNecessario(tentativas.get(quem));  // bloqueado, nem a senha certa entra
     if (typeof tentativa !== 'string' || tentativa === '' || tentativa.length > TAMANHO_MAXIMO_SENHA) {
         falhar(400, 'Informe a senha.');
     }
 
     if (!senhaCorreta(tentativa)) {
-        tentativasErradas++;
-        if (tentativasErradas >= MAXIMO_TENTATIVAS) {
-            tentativasErradas = 0;
-            bloqueadoAte = Date.now() + TEMPO_BLOQUEIO;
-            bloquearSeNecessario();
-        }
+        registrarErro(quem);
         falhar(401, 'Senha incorreta.');
     }
 
-    tentativasErradas = 0;
+    tentativas.delete(quem);
     apagarVencidas();
     const id = crypto.randomBytes(32).toString('hex');
     sessoes.set(id, Date.now() + DURACAO_SESSAO);

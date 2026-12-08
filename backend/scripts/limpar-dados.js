@@ -1,5 +1,5 @@
 // Comando manual da retenção: npm run limpar-dados
-require('../src/ambiente')();
+require('../src/ambiente').carregarAmbiente();
 const { aplicarRetencao, DIAS_RETENCAO } = require('../src/services/retencao');
 const { fecharBanco } = require('../src/db/conexao');
 

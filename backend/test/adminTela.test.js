@@ -12,7 +12,7 @@ const contexto = vm.createContext({
     fetch: () => Promise.reject(new Error('sem rede nos testes')),
     AbortSignal,
 });
-vm.runInContext(ler('login.js') + ler('admin.js'), contexto);
+vm.runInContext(ler('config.js') + ler('login.js') + ler('admin.js'), contexto);
 const rodar = (expressao) => vm.runInContext(expressao, contexto);
 
 test('reais digitados viram centavos inteiros', () => {

@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { copiarBanco } = require('./copia');
 
 const PASTA_BACKEND = path.join(__dirname, '..', '..');
 const PASTA_MIGRATIONS = path.join(__dirname, 'migrations');
@@ -35,25 +36,6 @@ function lerArquivosSql(pasta) {
         .map((nome) => ({ nome, sql: fs.readFileSync(path.join(pasta, nome), 'utf8') }));
 }
 
-// Cópia consistente do banco (VACUUM INTO), conferida antes de seguir.
-function criarBackup(conexao, caminho, migration) {
-    const pasta = path.join(path.dirname(caminho), 'backups');
-    fs.mkdirSync(pasta, { recursive: true });
-    const carimbo = new Date().toISOString().replace(/[:.]/g, '-');
-    const destino = path.join(pasta,
-        path.parse(caminho).name + '-antes-de-' + path.parse(migration).name + '-' + carimbo + '.db');
-
-    conexao.prepare('VACUUM INTO ?').run(destino);
-
-    const copia = new DatabaseSync(destino, { readOnly: true });
-    const resultado = copia.prepare('PRAGMA integrity_check').get().integrity_check;
-    copia.close();
-    if (resultado !== 'ok') {
-        throw new Error('O backup não passou na verificação. A migration não foi aplicada.');
-    }
-    console.log('Backup do banco criado em ' + destino);
-}
-
 // Aplica, em ordem, as migrations que ainda não foram aplicadas.
 function migrar(conexao, caminho) {
     conexao.exec('CREATE TABLE IF NOT EXISTS migrations_aplicadas (nome TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL)');
@@ -63,7 +45,8 @@ function migrar(conexao, caminho) {
 
     // Banco que já existia: faz backup antes de mexer na estrutura.
     if (aplicadas.size > 0 && pendentes.length > 0) {
-        criarBackup(conexao, caminho, pendentes[0].nome);
+        const copia = copiarBanco(conexao, caminho, 'antes-de-' + path.parse(pendentes[0].nome).name);
+        console.log('Backup do banco criado em ' + copia);
     }
 
     for (const { nome, sql } of pendentes) {

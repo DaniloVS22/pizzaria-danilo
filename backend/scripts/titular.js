@@ -1,7 +1,7 @@
 // Atendimento manual de um cliente que pediu acesso ou exclusão dos dados.
 //   npm run titular -- ver "(85) 90000-0001"
 //   npm run titular -- apagar "(85) 90000-0001"
-require('../src/ambiente')();
+require('../src/ambiente').carregarAmbiente();
 const { normalizarTelefone } = require('../src/services/validarPedido');
 const { buscarPorTelefone, anonimizarPorTelefone } = require('../src/data/pedidos');
 const { fecharBanco } = require('../src/db/conexao');
