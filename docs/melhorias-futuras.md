@@ -6,7 +6,7 @@ Pontos da revisão da V3 que ficaram para depois.
 |---|---|---|
 | 5 | Não há limite total de pizzas por pedido (só 20 por sabor e tamanho). | Definir a regra de negócio |
 | 6 | Nome só com números e telefone com símbolos fora de lugar são aceitos. | Endurecer a validação |
-| 7 | Os itens são validados duas vezes (validação e cálculo). | Refatoração (V8) |
+| 7 | Os itens eram validados duas vezes (validação e cálculo). | Resolvido na V8 ([refatorações](refatoracoes-solid.md)) |
 | 9 | Não há limite de requisições. (A numeração que recomeçava foi resolvida na V4, com o banco.) | V7 (publicação) |
 
 Limite conhecido da correção 4: o bloqueio de pedido repetido vale enquanto a

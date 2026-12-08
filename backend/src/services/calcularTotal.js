@@ -1,32 +1,11 @@
-const { buscarSabor } = require('../data/sabores');
-const { lerTaxaEntrega } = require('../data/configuracao');
-const { validarItens } = require('./validarPedido');
+// calcularTotal(itens, tipo), como pede o guia: junta as três partes.
+const { validarItens } = require('./validarPedido');        // valida os itens
+const { lerTaxaEntrega } = require('../data/configuracao');  // lê os dados
+const { calcularResumo } = require('./calcularResumo');      // faz a conta
 
-// Valida os itens, busca os preços no banco e calcula tudo.
-// Qualquer preço ou total enviado pelo cliente é ignorado.
-function calcularResumo(itens, tipo) {
-    const detalhados = validarItens(itens).map(function (item) {
-        const sabor = buscarSabor(item.idSabor);
-        const precoUnitario = sabor.precos[item.tamanho];
-        return {
-            idSabor: sabor.id,
-            nome: sabor.nome,
-            tamanho: item.tamanho,
-            quantidade: item.quantidade,
-            precoUnitario: precoUnitario,
-            subtotal: precoUnitario * item.quantidade,
-        };
-    });
-
-    const subtotal = detalhados.reduce((soma, item) => soma + item.subtotal, 0);
-    const taxaEntrega = tipo === 'entrega' ? lerTaxaEntrega() : 0;
-
-    return { itens: detalhados, subtotal, taxaEntrega, total: subtotal + taxaEntrega };
-}
-
-// Total do pedido em centavos.
+// Total do pedido em centavos. Qualquer preço enviado pelo cliente é ignorado.
 function calcularTotal(itens, tipo) {
-    return calcularResumo(itens, tipo).total;
+    return calcularResumo(validarItens(itens), tipo, lerTaxaEntrega()).total;
 }
 
-module.exports = { calcularTotal, calcularResumo };
+module.exports = { calcularTotal };

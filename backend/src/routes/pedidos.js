@@ -1,6 +1,7 @@
 const express = require('express');
 const { validarPedido } = require('../services/validarPedido');
-const { calcularResumo } = require('../services/calcularTotal');
+const { calcularResumo } = require('../services/calcularResumo');
+const { lerTaxaEntrega } = require('../data/configuracao');
 const { salvarPedido } = require('../data/pedidos');
 const { listarPedidos, avancarPedido } = require('../services/cozinha');
 const { exigirLogin } = require('../exigirLogin');
@@ -11,7 +12,7 @@ const rotas = express.Router();
 // Os erros (ErroPedido) são respondidos pelo tratador em server.js.
 rotas.post('/', (req, res) => {
     const dados = validarPedido(req.body);
-    const resumo = calcularResumo(dados.itens, dados.tipo);
+    const resumo = calcularResumo(dados.itens, dados.tipo, lerTaxaEntrega());
     const pedido = salvarPedido({ ...dados, ...resumo });
 
     res.status(201).json(pedido);

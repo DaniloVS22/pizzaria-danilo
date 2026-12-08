@@ -1,5 +1,5 @@
 // Validação do que a administração envia. Preços e taxa: inteiros em centavos.
-const { limparTexto } = require('./validarPedido');
+const { limparTexto } = require('./texto');
 const { TAMANHOS } = require('../data/configuracao');
 const ErroPedido = require('./erroPedido');
 

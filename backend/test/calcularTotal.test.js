@@ -1,7 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 require('./apoio');  // banco temporário: precisa vir antes do resto
-const { calcularTotal, calcularResumo } = require('../src/services/calcularTotal');
+const { calcularTotal } = require('../src/services/calcularTotal');
+const { validarItens } = require('../src/services/validarPedido');
 
 const item = (idSabor, tamanho, quantidade = 1) => ({ idSabor, tamanho, quantidade });
 
@@ -20,7 +21,7 @@ test('V1: 2 calabresas G + 1 mussarela M: R$ 135,00', () => {
 test('ignora preço enviado junto do item e não altera a entrada', () => {
     const itens = [{ ...item(1, 'G'), precoUnitario: 1, preco: 1 }];
     const copia = structuredClone(itens);
-    assert.equal(calcularResumo(itens, 'retirada').total, 5000);
+    assert.equal(calcularTotal(itens, 'retirada'), 5000);
     assert.deepEqual(itens, copia);
 });
 
@@ -46,7 +47,7 @@ test('quantidade inválida lança 400', () => {
 
 test('linhas repetidas não burlam o limite de 20', () => {
     assert.throws(() => calcularTotal([item(1, 'G', 15), item(1, 'G', 6)], 'retirada'), { status: 400 });
-    const resumo = calcularResumo([item(1, 'G', 15), item(1, 'G', 5)], 'retirada');
-    assert.equal(resumo.itens.length, 1);
-    assert.equal(resumo.itens[0].quantidade, 20);
+    const itens = validarItens([item(1, 'G', 15), item(1, 'G', 5)]);
+    assert.equal(itens.length, 1);
+    assert.equal(itens[0].quantidade, 20);
 });

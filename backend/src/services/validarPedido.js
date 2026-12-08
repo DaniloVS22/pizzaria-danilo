@@ -1,17 +1,12 @@
 const { buscarSabor } = require('../data/sabores');
 const { QUANTIDADE_MAXIMA, TAMANHOS } = require('../data/configuracao');
 const ErroPedido = require('./erroPedido');
+const { limparTexto } = require('./texto');
 
 const MAXIMO_LINHAS = 100;
 
 function ehObjeto(valor) {
     return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-}
-
-// Deixa o texto em uma única linha (sem quebras nem caracteres de controle),
-// para ninguém forjar linhas na mensagem. Devolve '' se não for um texto.
-function limparTexto(valor) {
-    return typeof valor === 'string' ? valor.replace(/[\s\p{Cc}]+/gu, ' ').trim() : '';
 }
 
 // "(85) 90000-0000" -> "5585900000000". Devolve null se o telefone for inválido.
@@ -77,6 +72,7 @@ function conferirFormatoItens(itens) {
 }
 
 // 404 se o sabor não existe ou foi desativado; 409 se está esgotado.
+// Devolve os itens com o nome e o preço atuais, para o cálculo não voltar ao banco.
 function conferirCardapio(itens) {
     const encontrados = itens.map((item) => ({ item, sabor: buscarSabor(item.idSabor) }));
 
@@ -95,16 +91,23 @@ function conferirCardapio(itens) {
     if (semPreco) {
         throw new ErroPedido(409, [{ campo: null, mensagem: 'O sabor ' + semPreco.sabor.nome + ' está sem preço no tamanho ' + semPreco.item.tamanho + '.' }]);
     }
+
+    return encontrados.map(({ item, sabor }) => ({
+        idSabor: sabor.id,
+        nome: sabor.nome,
+        tamanho: item.tamanho,
+        quantidade: item.quantidade,
+        precoUnitario: sabor.precos[item.tamanho],
+    }));
 }
 
-// Valida só os itens. Devolve os itens agrupados ou lança ErroPedido.
+// Valida só os itens. Devolve os itens agrupados e com preço, ou lança ErroPedido.
 function validarItens(itens) {
     const resultado = conferirFormatoItens(itens);
     if (resultado.erros.length > 0) {
         throw new ErroPedido(400, resultado.erros);
     }
-    conferirCardapio(resultado.itens);
-    return resultado.itens;
+    return conferirCardapio(resultado.itens);
 }
 
 // Valida o pedido inteiro. Ordem dos erros: formato (400), inexistente (404), esgotado (409).
@@ -144,9 +147,9 @@ function validarPedido(corpo) {
         throw new ErroPedido(400, erros);
     }
 
-    conferirCardapio(resultadoItens.itens);
+    const itens = conferirCardapio(resultadoItens.itens);
 
-    return { nome, telefone, tipo, endereco, itens: resultadoItens.itens };
+    return { nome, telefone, tipo, endereco, itens };
 }
 
-module.exports = { validarPedido, validarItens, normalizarTelefone, limparTexto };
+module.exports = { validarPedido, validarItens, normalizarTelefone };
