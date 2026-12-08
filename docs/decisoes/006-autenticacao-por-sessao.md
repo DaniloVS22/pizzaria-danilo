@@ -19,7 +19,7 @@ o guia pede uma senha em variável de ambiente.
 - Cinco senhas erradas bloqueiam o login por 15 minutos.
 - Alterações com cabeçalho `Origin` de outro endereço são recusadas (403).
 
-**Limites da senha compartilhada:**
+**Consequências** (limites da senha compartilhada):
 - Não dá para saber quem fez cada mudança.
 - Quem trabalha na cozinha também pode mudar preços e a taxa.
 - Tirar o acesso de uma pessoa exige trocar a senha de todos (e reiniciar).

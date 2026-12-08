@@ -1,33 +1,49 @@
 # Pizzaria do Seu João
 
-Sistema de pedidos de uma pizzaria, feito em versões (V0 a V7) como projeto
-acadêmico (IFCE). **Use somente dados fictícios.**
-
-- **Cliente:** escolhe sabor, tamanho, retirada ou entrega, e confirma o pedido
-  por um link do WhatsApp.
-- **Cozinha:** acompanha os pedidos e avança o status.
-- **Administração:** sabores, preços, disponibilidade e taxa de entrega.
+Sistema de pedidos de uma pizzaria, feito em versões pequenas (V0 a V8) na
+disciplina de Arquitetura de Sistemas (IFCE Campus Boa Viagem).
+**Use somente dados fictícios.**
 
 **Link publicado:** https://outstanding-bravery-production-847230d5.up.railway.app
 (versão `v7`, homologada em 08/12/2026)
 
-## Uso de IA
+O aluno informou, em 08/12/2026, que o projeto foi apresentado ao professor e
+validado.
 
-Projeto desenvolvido com apoio de IA (Claude Code): planejamento, código, testes,
-revisões e documentação. As decisões e os testes do aluno estão em
-[docs/diario/](docs/diario/), e os pedidos feitos à IA, em
-[docs/prompts.md](docs/prompts.md).
+## Funcionalidades
+
+- **Cliente:** cardápio, carrinho, retirada ou entrega com taxa, total
+  recalculado no servidor e confirmação por link do WhatsApp.
+- **Cozinha** (com senha): pedidos novos, em preparo e prontos, atualizados a
+  cada cinco segundos, avançando um passo por vez.
+- **Administração** (com senha): cadastro e edição de sabores, preços,
+  esgotado, desativação e taxa de entrega.
+- **Dados:** banco SQLite, preço congelado no pedido, anonimização após 90 dias
+  e cópias de segurança em produção.
+
+## Situação da V8
+
+| Parte | Situação |
+|---|---|
+| Três refatorações SOLID | Concluídas ([antes e depois](docs/refatoracoes-solid.md)) |
+| Três evoluções (pagamento, cancelamento, horário) | **Não implementadas**; há [plano](docs/plano-v8.md) |
+| Análise do cardápio de referência | Não registrada |
+
+O site publicado está na V7. As refatorações não mudam o comportamento.
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puro no frontend. Node.js 24, Express e SQLite (módulo
-nativo `node:sqlite`) no backend. O Express é a única dependência.
+HTML, CSS e JavaScript puro no frontend. Node.js 24, Express 5 e SQLite (módulo
+nativo `node:sqlite`) no backend. O Express é a única dependência. Testes com
+`node:test`.
 
-## Como rodar no seu computador
+## Instalação e execução
 
-Precisa do Node.js 24. No PowerShell, na pasta do projeto:
+Precisa do [Node.js 24](https://nodejs.org) e do Git. No PowerShell:
 
 ```powershell
+git clone https://github.com/DaniloVS22/pizzaria-danilo.git
+cd pizzaria-danilo
 Copy-Item backend/.env.example backend/.env   # só na primeira vez
 # abra backend/.env e defina ADMIN_SENHA (mínimo de 12 caracteres)
 npm run build                                 # instala as dependências
@@ -40,10 +56,35 @@ npm start
 | Cozinha | http://localhost:3000/cozinha.html |
 | Administração | http://localhost:3000/admin.html |
 
-Se já existe um `backend/.env`, não o sobrescreva. No computador, o servidor só
-aceita conexões da própria máquina.
+O banco é criado sozinho, com o cardápio inicial. Se já existe um
+`backend/.env`, não o sobrescreva. No computador, o servidor só aceita conexões
+da própria máquina.
 
-Testes (usam bancos temporários, nunca o seu): `npm test`.
+## Testes
+
+```powershell
+npm run build   # se ainda não instalou
+npm test        # 119 testes; usam bancos temporários, nunca o seu
+```
+
+Segurança do site publicado: na pasta `backend/`,
+`npm run verificar -- https://outstanding-bravery-production-847230d5.up.railway.app`.
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [docs/diario/](docs/diario/) | Diário de cada versão |
+| [docs/prompts.md](docs/prompts.md) | Registro dos pedidos feitos à IA |
+| [docs/decisoes/](docs/decisoes/) | Decisões de arquitetura (ADRs) |
+| [docs/seguranca-lgpd.md](docs/seguranca-lgpd.md) | Dados pessoais e segurança |
+| [docs/refatoracoes-solid.md](docs/refatoracoes-solid.md) | Refatorações da V8 |
+| [docs/auditoria-academica.md](docs/auditoria-academica.md) | Situação de cada requisito |
+
+## Uso de IA
+
+Projeto desenvolvido com apoio de IA (Claude Code): planejamento, código, testes,
+revisões e documentação. As decisões e os testes do aluno estão nos diários.
 
 ## Estrutura de pastas
 

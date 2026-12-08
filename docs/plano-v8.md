@@ -7,7 +7,7 @@ Base: guia do professor, páginas 18 a 20. Situação em 08/12/2026:
 | Três refatorações SOLID | Feitas: [refatoracoes-solid.md](refatoracoes-solid.md) |
 | Três evoluções | Aprovadas tecnicamente, **não implementadas** |
 | Análise do cardápio de referência | Pendente (aluno e um colega) |
-| Roteiro de funcionalidades avançadas | Pedir ao professor |
+| Roteiro de funcionalidades avançadas | Não disponibilizado |
 
 O guia exige pelo menos três refatorações e três evoluções (ou o número que o
 professor definir); cada evolução com issue, branch, PR revisado, migration, ADR,
