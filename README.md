@@ -9,6 +9,7 @@ acadêmico (IFCE). **Use somente dados fictícios.**
 - **Administração:** sabores, preços, disponibilidade e taxa de entrega.
 
 **Link publicado:** https://outstanding-bravery-production-847230d5.up.railway.app
+(versão `v7`, homologada em 08/12/2026)
 
 ## Uso de IA
 

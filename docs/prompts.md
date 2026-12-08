@@ -23,9 +23,11 @@ Se um prompt mudar, escreva uma nova linha e mantenha a antiga.
 | 016 | V8 | Reta final: tag v3, pendências e preparação da V8 |  |  |
 | 017 | V7 | Levantamento dos diários e prompts, sem alterar arquivos |  |  |
 | 018 | V7 | Regularização da documentação da V0 à V7 |  |  |
+| 019 | V7 e V8 | Encerramento da V7, refatorações SOLID e plano das evoluções |  |  |
 
-## Evidências dos prompts 016 a 018 (resultado a classificar pelo aluno)
+## Evidências dos prompts 016 a 019 (resultado a classificar pelo aluno)
 
 - 016: a tag `v3` foi criada; o restante foi suspenso pelo pedido seguinte.
 - 017: conteúdo dos diários e linhas pendentes apresentados; nenhum arquivo alterado.
 - 018: diários, registro de prompts, auditoria e README atualizados em um branch próprio.
+- 019: V7 homologada e marcada; resultado das refatorações em `refatoracoes-solid.md` (branch `feature/v8-solid`).

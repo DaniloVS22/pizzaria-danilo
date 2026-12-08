@@ -18,16 +18,11 @@ avançadas. Peça-os ao professor.
 
 - [ ] Adicionar o professor como colaborador (p. 8 e 25): *Settings* →
   *Collaborators*. O repositório é privado.
-- [ ] Publicar o branch da documentação: os diários atualizados estão só no seu
-  computador.
+- [x] Branch `docs/regularizacao-academica` publicado, com os diários atualizados.
 - [ ] Perguntar ao professor se a tag `final` basta para o que foi preenchido
   depois das tags `v0` a `v6` (p. 24). Não mover tags.
 
-**2. Para fechar a V7** (p. 17)
-
-- [ ] Pedido completo no site publicado, com dados fictícios.
-- [ ] Persistência: fazer um redeploy e conferir que o pedido continua.
-- [ ] Criar a tag `v7` depois dos dois testes.
+**2. V7** (p. 17): concluída e homologada em 08/12/2026.
 
 **3. Com um colega**
 
@@ -46,7 +41,9 @@ avançadas. Peça-os ao professor.
 - Site publicado: https://outstanding-bravery-production-847230d5.up.railway.app
 - `npm run verificar` contra o site público, executado pelo aluno: **16/16**
   (HTTPS, HSTS, CSP, autenticação, arquivos sensíveis, CORS e IP falso).
-- Persistência após redeploy: **ainda não confirmada**.
+- Persistência após redeploy: **confirmada pelo aluno** (pedido, status e preço).
+- Teste funcional completo em produção, pelo celular, feito pelo aluno.
+- Commit publicado na Railway: `a2fbbec`.
 - Tag `v3` criada em `8f03eea`; os 30 testes desse commit passam. As pendências
   da época estão na mensagem da tag.
 - Testes por versão, rodados em cópias isoladas: V3 30, V4 45, V5 64, V6 95 e
@@ -80,10 +77,10 @@ avançadas. Peça-os ao professor.
 | V6 | Diário e 3 perguntas | 16 | CONCLUÍDO | O teste relatado não cita desativar um sabor |
 | V6 | "Quebre e conserte" com colega | 16 | DEPENDENTE DO ALUNO | |
 | V7 | Porta, URL da API, CORS, variáveis, README, link | 16, 17 | CONCLUÍDO | Sem CORS liberado, por ser mesma origem (ADR-008) |
-| V7 | Publicar e testar pelo celular | 17 | PARCIAL | Cozinha e admin testados; falta o pedido completo |
+| V7 | Publicar e testar pelo celular | 17 | CONCLUÍDO | |
 | V7 | Revisão final por gravidade | 17 | PARCIAL | `revisao-v7.md`; decidir o que corrigir nos itens abertos |
-| V7 | Diário e 3 perguntas | 17 | CONCLUÍDO | Atualizar depois dos testes que faltam |
-| V7 | Tag `v7` | 24 | PENDENTE | Depois dos testes |
+| V7 | Diário e 3 perguntas | 17 | CONCLUÍDO | |
+| V7 | Tag `v7` | 24 | CONCLUÍDO | Enviar no Classroom |
 | V8 | Lista comparativa com o cardápio real | 18 | DEPENDENTE DO ALUNO | |
 | V8 | 3 refatorações SOLID | 19 | PENDENTE | Aprovadas em `plano-v8.md` |
 | V8 | 3 evoluções, issues, ADRs, testes, tags | 19, 20 | PENDENTE | |
@@ -95,7 +92,7 @@ avançadas. Peça-os ao professor.
 | Requisito | Pág. | Situação | O que falta |
 |---|---|---|---|
 | Diário em todas as versões, com suas palavras | 21, 25 | PARCIAL | V0 a V7 preenchidos; falta o "quebre e conserte" e a V8 |
-| `docs/prompts.md` | 22, 25 | PARCIAL | 001 a 015 preenchidos; classificar 016 a 018 |
+| `docs/prompts.md` | 22, 25 | PARCIAL | 001 a 015 preenchidos; classificar 016 a 019 |
 | Falhas registradas nos prompts | 22, 25 | CONCLUÍDO | Prompt 006 |
 | Pelo menos 3 ADRs | 22, 25 | CONCLUÍDO | São 8. O ADR-006 não tem o título "Consequências" |
 | Documentação de arquitetura | 24 | PARCIAL | Há `CONTEXTO.md`, README e ADRs; falta o desenho (você o fará à mão na defesa) |

@@ -147,6 +147,26 @@ Pelo celular, só com dados fictícios (e **sem enviar** a mensagem no WhatsApp)
 
 Se o pedido sumiu, confira o Mount Path (`/dados`) e `CAMINHO_BANCO`.
 
+## Registro da homologação (08/12/2026)
+
+| Item | Valor |
+|---|---|
+| Endereço | https://outstanding-bravery-production-847230d5.up.railway.app |
+| Commit publicado | `a2fbbec` (branch `feature/deploy`) |
+| Ambiente na Railway | `amusing-motivation / production` |
+
+Como o commit foi conferido: o GitHub registra o deploy da Railway nesse commit,
+com sucesso, e os nove arquivos do frontend publicado são idênticos aos dele.
+
+Testes de segurança (aluno): `npm run verificar`, 16/16.
+
+Testes funcionais (aluno): acesso pelo celular; pedido fictício; recebimento na
+cozinha; status "em preparo"; mudança de preço; redeploy; pedido, status e preço
+preservados; pedido finalizado; preço restaurado. Todos passaram.
+
+A tag `v7` fica no commit de documentação que encerra a versão. O código dela é o
+mesmo de `a2fbbec`: depois dele só mudaram documentos.
+
 ## 11. Depois de validar
 
-Colocar o link no README, preencher o diário da V7 e só então criar a tag `v7`.
+Feito em 08/12/2026: link no README, diário da V7 e tag `v7`.

@@ -9,7 +9,7 @@ então a hospedagem precisa de disco que sobreviva a deploys, sem custo.
 2. Render Free: disco apagado a cada reinício; o SQLite não persistiria.
 3. Trocar para um MySQL externo, como sugere o guia.
 
-**Decisão:** alternativa 1, ainda **a confirmar no painel** antes de publicar.
+**Decisão:** alternativa 1, publicada e homologada em 08/12/2026.
 Não migramos para MySQL.
 
 **Arquitetura:** um único serviço entrega páginas e API na mesma origem.

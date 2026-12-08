@@ -6,8 +6,8 @@ Fluxo: registrar cliente e pedido (retirada ou entrega), escolher sabor e
 tamanho, avisar se o sabor acabou, calcular o total (+ taxa de entrega),
 avisar a cozinha e confirmar por WhatsApp.
 
-Versão atual: V7, publicada na Railway; falta confirmar pedido completo e
-persistência (o que já funciona: cardápio vindo da API, carrinho,
+Versão atual: V7, publicada na Railway e homologada em 08/12/2026
+(o que já funciona: cardápio vindo da API, carrinho,
 entrega ou retirada, pedido validado e recalculado no servidor, envio pelo link
 wa.me, sabores, preços e pedidos gravados em banco, painel da cozinha com
 atualização automática, administração protegida por senha e preparação para
